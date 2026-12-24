@@ -17,7 +17,7 @@ class Titre extends Ecran {
   enter() { this.dec = decor('clairiere'); this.amb = new Ambiance('clairiere'); this.bouton({ x: W / 2, y: H - 262, r: 82, c: PAL.vert, ic: 'play', pulse: 1, tap: () => this.va() }); musique(musDe('theme')); }
   va() { pleinEcran(); const n = DB.prof.length; if (FID) dit('fete.' + FID, n ? '@renard' : 0, n ? 'ui.revoila' : 0); setTimeout(() => go(() => (n === 1 ? new Accueil() : new Qui())), 60); this.dit = 1; }
   maj(dt) { this.cam += dt * 62; }
-  draw(g, dt) { this.dec.draw(g, this.cam); const y = this.dec.ys + 6; ['ecureuil', 'lapin', 'herisson', 'ours', 'renard'].forEach((k, i) => { const x = W * .5 + [-.4, -.24, .22, .34, .45][i] * Math.min(W, 1400); perso(g, k, x, y + (i % 2) * 16, .98, { dir: 1, walk: 1, ph: i * .4 }); }); logo(g, W / 2, H * .25, Math.min(146, W * .115)); this.amb.draw(g, dt, 62); this.dessineO(g); avantPlan(g, this.cam, 0); guirlandeFete(g, -8); }
+  draw(g, dt) { this.dec.draw(g, this.cam); const y = this.dec.ys + 6; ['ecureuil', 'lapin', 'herisson', 'ours', 'renard'].forEach((k, i) => { const x = W * .5 + [-.4, -.24, .22, .34, .45][i] * Math.min(W, 1400); perso(g, k, x, y + (i % 2) * 16, .98, { dir: 1, walk: 1, ph: i * .4 }); }); logo(g, W / 2, H * .25, Math.min(146, W * .115)); { const t = Math.min(146, W * .115), x = W / 2 + t * 2.15, y = H * .25 + t * .72; g.fillStyle = 'rgba(255,253,247,.92)'; rr(g, x - 34, y - 19, 68, 38, 19); g.fill(); txt(g, APP_VER, x, y + 1, 24); } this.amb.draw(g, dt, 62); this.dessineO(g); avantPlan(g, this.cam, 0); guirlandeFete(g, -8); }
 }
 class Qui extends Ecran {
   constructor(nv) { super(); this.nv = nv || !DB.prof.length; }
