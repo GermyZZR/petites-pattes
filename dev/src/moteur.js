@@ -78,7 +78,7 @@ function loop(ms) {
   const raw = (ms - (loop.p || ms)) / 1000; loop.p = ms; step(Math.min(raw, .05)); mesure(raw);
 }
 function step(dt) {
-  TT += dt; if (bascule && fondu.mk) { fondu.iris.t += dt * fondu.v; if (fondu.iris.t >= 1.1 && !fondu.phase) { fondu.phase = 1; const m = fondu.mk; setScene(m()); fondu.x = W / 2; fondu.y = H / 2; fondu.iris.t = 1.1; } if (fondu.iris.t >= 2.2) { fondu.mk = null; bascule = false; } if (fondu.iris.t > 1.6) bascule = false; }
+  TT += dt; if (fondu.mk) { fondu.iris.t += dt * fondu.v; if (fondu.iris.t >= 1.1 && !fondu.phase) { fondu.phase = 1; const m = fondu.mk; setScene(m()); fondu.x = W / 2; fondu.y = H / 2; fondu.iris.t = 1.1; } if (fondu.iris.t >= 2.2) { fondu.mk = null; bascule = false; } if (fondu.iris.t > 1.6) bascule = false; }
   if (!scene) return; tickTW(dt); if (scene.update) scene.update(dt);
   G.setTransform(SC, 0, 0, SC, 0, 0); G.globalAlpha = 1; scene.draw(G, dt); drawPT(G, dt); if (scene.over) scene.over(G);
   if (fondu.mk) { // iris rond, couleur de papier
