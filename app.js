@@ -1,5 +1,5 @@
 'use strict';
-window.VERS_PK={"voix": "68146b7e", "sons": "6f729117", "images": "cd60c285", "voix-b": "4c714e46", "voix-e": "2bd9a450", "mus": "c000888c"};const APP_VER='v5';
+window.VERS_PK={"voix": "68146b7e", "sons": "6f729117", "images": "cd60c285", "voix-b": "4c714e46", "voix-e": "2bd9a450", "mus": "c000888c"};const APP_VER='v6';
 /* ===== Moteur : écran, boucle, toucher, animations, son, sauvegarde ===== */
 const $ = (s, r) => (r || document).querySelector(s);
 const TAU = Math.PI * 2, clamp = (v, a, b) => (v < a ? a : v > b ? b : v), lerp = (a, b, t) => a + (b - a) * t;
