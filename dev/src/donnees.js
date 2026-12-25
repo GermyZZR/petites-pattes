@@ -75,14 +75,14 @@ const IMG2 = {
   h_nuage: 'Cloud', h_pluie: 'Cloud with rain', h_arc: 'Rainbow', h_enfant: 'Child', h_adulte: 'Woman', h_vieux: 'Old woman', h_chenille: 'Bug', h_fleurp: 'Cherry blossom', h_pverte: 'Green apple', h_tarte: 'Pie',
   h_lever: 'Sunrise', h_coucher: 'Sunset', h_douche: 'Bathtub', h_dodo: 'Sleeping face',
   f_sapin: 'Christmas tree', f_cloche: 'Bell', f_citrouille: 'Jack-o-lantern', f_fantome: 'Ghost', f_bonbon: 'Candy', f_sucette: 'Lollipop', f_coeur: 'Red heart', f_coeur2: 'Sparkling heart', f_lettre: 'Love letter',
-  f_confettis: 'Confetti ball', f_popper: 'Party popper', f_masques: 'Performing arts', f_crepe: 'Pancakes', f_bouquet: 'Bouquet', f_glace: 'Soft ice cream', f_parasol: 'Beach with umbrella', f_lampion: 'Red paper lantern',
+  f_confettis: 'Confetti ball', f_ballon: 'Balloon', f_popper: 'Party popper', f_masques: 'Performing arts', f_crepe: 'Pancakes', f_bouquet: 'Bouquet', f_glace: 'Soft ice cream', f_parasol: 'Beach with umbrella', f_lampion: 'Red paper lantern',
   f_feu: 'Fireworks', f_etincelle: 'Sparkler', f_notes: 'Musical notes', f_biscuit: 'Cookie', f_donut: 'Doughnut', f_cupcake: 'Cupcake', f_croissant: 'Croissant', f_chataigne: 'Chestnut', f_erable: 'Maple leaf', f_trefle: 'Four leaf clover',
   f_pasteque: 'Watermelon', f_muguet: 'Hyacinth', f_araignee: 'Spider', f_chauve: 'Bat', f_luge: 'Sled', f_licorne: 'Unicorn', f_dragon: 'Dragon', f_dino: 'Sauropod', f_trex: 'T-rex', f_baleine: 'Spouting whale', f_pieuvre: 'Octopus', f_pingouin: 'Penguin', f_loutre: 'Otter',
   f_tresor: 'Gem stone', f_trophee: 'Trophy', f_baguette: 'Magic wand', f_montgolfiere: 'Balloon', f_manege: 'Carousel horse', f_grande_roue: 'Ferris wheel', f_cirque: 'Circus tent', f_paon: 'Peacock', f_flamant: 'Flamingo', f_paresseux: 'Sloth', f_raton: 'Raccoon', f_phoque: 'Seal',
 };
 
 /* ---- l'histoire de grande section : 6 décors, de l'aube à la nuit ---- */
-const CHAPITRES = [
+let CHAPITRES = [
   { id: 'clairiere', nom: 'La clairière', hote: 'ecureuil', jeux: ['cueillette', 'lettres', 'perles', 'hello'], bonus: 'ballons' },
   { id: 'verger', nom: 'Le verger', hote: 'lapin', jeux: ['marche', 'gouter', 'attaque', 'couleurs'], bonus: 'gourmandises' },
   { id: 'etang', nom: "L'étang", hote: 'grenouille', jeux: ['syllabes', 'flotte', 'pont', 'rimes'], bonus: 'coucou' },
@@ -122,7 +122,7 @@ const JEUX = {
   constellation: ['Les constellations', 'ma', 'Suivre l’ordre des nombres, jusqu’à 30', 'chouette', "Regarde le ciel ! Relie les étoiles, et un animal va apparaître.", 'etoile'],
 };
 const BONUS = { ballons: ['Les ballons', 'f_montgolfiere'], gourmandises: ['Pluie de gourmandises', 'f_cupcake'], coucou: ['Coucou !', 'hibou'], gateau: ['Le gâteau de la fête', 'gateau'], luge: ['La grande glissade', 'f_luge'], feux: ["Le feu d'artifice", 'f_feu'] };
-const ORDRE_JEUX = [].concat(...CHAPITRES.map((c) => c.jeux));
+const ORDRE_GS = [].concat(...CHAPITRES.map((c) => c.jeux));
 
 const PERSOS = { renard: ['Filou', 1.12], ecureuil: ['Noisette', 1.2], lapin: ['Pompon', 1.16], herisson: ['Piquot', 1.06], grenouille: ['Rainette', 1.14], souris: ['Mimi', 1.26], ours: ['Moka', 0.84], husky: ['Flocon', 0.95], chouette: ['Madame Hulotte', 0.93], chat: ['Kitty', 1.1] };
 const JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
@@ -179,7 +179,7 @@ function toutesLesVoix() {
   N('h.intro1', "Chaque soir, le Grand Chêne s'illumine de lucioles."); N('h.intro2', "Mais cette nuit, un grand vent a soufflé, et toutes les lucioles se sont envolées !"); P('h.intro3', 'renard', "N'aie pas peur ! On va les retrouver ensemble. Suis-moi !");
   ["La clairière. Le soleil se lève !", "Le verger. Mmm, ça sent bon !", "L'étang. Attention à ne pas glisser !", "Le village. Tout le monde est là !", "La montagne. On grimpe !", "La colline aux étoiles. La nuit est tombée."].forEach((t, i) => N('h.ch' + i, t));
   N('h.finch', "Bravo ! Toutes les lucioles d'ici sont retrouvées. Jeu surprise !"); N('h.fin1', "Regarde ! Le Grand Chêne s'illumine à nouveau !"); P('h.fin2', 'renard', "On a réussi, grâce à toi ! Merci, petit champion des lucioles !"); v['h.fin2'][1] = "On a réussi, grâce à toi ! Tu es formidable !"; N('h.touche', 'Touche la lanterne qui brille.');
-  for (const id in JEUX) { P('i.' + id, JEUX[id][3], JEUX[id][4]); N('t.' + id, JEUX[id][0].replace('Hello papillons !', 'Hello, papillons !').replace('Hello animals!', 'Hello, animals !')); }
+  for (const id of ORDRE_GS) { P('i.' + id, JEUX[id][3], JEUX[id][4]); N('t.' + id, JEUX[id][0].replace('Hello papillons !', 'Hello, papillons !').replace('Hello animals!', 'Hello, animals !')); }
   for (const id in BONUS) N('t.' + id, BONUS[id][0]);
   N('b.ballons', 'Éclate tous les ballons !'); N('b.gourmandises', 'Attrape les gourmandises avec le panier !'); N('b.coucou', "Touche les amis qui font coucou !"); N('b.gateau', 'Décore le gâteau comme tu veux !'); N('b.luge', 'Touche pour sauter, et attrape les étoiles !'); N('b.feux', "Touche le ciel, et fais éclater les fusées !");
   // vocabulaire
@@ -216,4 +216,4 @@ function toutesLesVoix() {
   for (const [k, t] of [['noel', 'Joyeux Noël !'], ['nouvelan', 'Bonne année !'], ['rois', 'Vive les rois et les reines !'], ['chandeleur', 'Miam, des crêpes !'], ['valentin', "C'est la fête de l'amitié !"], ['carnaval', "C'est carnaval !"], ['paques', 'Joyeuses Pâques !'], ['muguet', 'Voilà le muguet !'], ['meres', 'Bonne fête, maman !'], ['musique', "C'est la fête de la musique !"], ['quatorze', "C'est la grande fête, avec un feu d'artifice !"], ['vacances', 'Vive les vacances !'], ['rentree', "C'est la rentrée !"], ['halloween', 'Bouh ! Joyeux Halloween !']]) N('fete.' + k, t);
   return v;
 }
-if (typeof module !== 'undefined') module.exports = { IMG, IMG2, toutesLesVoix, MOTS_L };
+

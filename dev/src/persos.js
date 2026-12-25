@@ -11,6 +11,8 @@ const ESP = {
   chat: { c: '#F1D9A7', v: '#FFFBF0', or: 'pointe', q: 'chat', qb: '#E2B872', bout: '#FFFBF0', echarpe: '#4A78C2', ray: '#DDB06A', mous: 1 },
   grenouille: { c: '#86C06A', v: '#EDF6C9', or: '', q: '', bout: '#74AE5B', echarpe: '#F2B84B', gren: 1 },
   chouette: { c: '#9A7B63', v: '#F3E3C8', or: 'aigrette', q: '', bout: '#E9A23B', echarpe: '#5C6FB1', ois: 1 },
+  poussin: { c: '#F8CF4E', v: '#FFF1B8', or: '', q: '', bout: '#EE8B4A', echarpe: '#6FB7E8', ois: 1, petit: .74, huppe: '#F8CF4E' },
+  poule: { c: '#FBF3E6', v: '#FFFFFF', or: '', q: '', bout: '#EE9A3B', echarpe: '#E77F8E', ois: 1, crete: 1, gros: 1.08 },
 };
 function boule(g, x, y, rx, ry, c, l = .38, d = .22) { const r = Math.max(rx, ry), k = g.createRadialGradient(x - rx * .35, y - ry * .45, r * .12, x, y, r * 1.12); k.addColorStop(0, clair(c, l)); k.addColorStop(.55, c); k.addColorStop(1, sombre(c, d)); g.fillStyle = k; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.fill(); }
 function capsule(g, x1, y1, x2, y2, w, c) { g.strokeStyle = c; g.lineCap = 'round'; g.lineWidth = w; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }
@@ -50,6 +52,7 @@ function perso(g, k, x, y, s = 1, o = {}) {
   g.save(); const ec = o.echarpe || E.echarpe; g.fillStyle = sombre(ec, .14); g.beginPath(); g.ellipse(0, -80, 33 * gw, 12, 0, 0, TAU); g.fill(); g.fillStyle = ec; g.beginPath(); g.ellipse(0, -82, 33 * gw, 10, 0, 0, TAU); g.fill(); g.translate(15 + fx * .3, -78); g.rotate(-.12 + Math.sin(t * 3) * .06 - pas * .12); g.fillStyle = ec; rr(g, -8, 0, 17, 31, 6); g.fill(); g.fillStyle = clair(ec, .45); g.fillRect(-8, 20, 17, 4); g.restore();
   // tête
   g.save(); g.translate(0, -122); g.rotate((o.tilt || 0) + Math.sin(t * 1.7) * .025 * (1 - wk) + (md === 'tristesse' ? .08 : 0)); if (md === 'tristesse') g.translate(0, 5);
+  if (E.crete) { g.fillStyle = '#E2574C'; for (const [a, b, r] of [[-15, -50, 13], [2, -58, 15], [18, -49, 12]]) { g.beginPath(); g.arc(a, b, r, 0, TAU); g.fill(); } } if (E.huppe) { g.strokeStyle = E.huppe; g.lineWidth = 7; g.lineCap = 'round'; for (const a of [-.5, 0, .5]) { g.beginPath(); g.moveTo(0, -44); g.quadraticCurveTo(a * 14, -58, a * 34, -66 + Math.sin(t * 3 + a) * 3); g.stroke(); } }
   oreilles(g, E, c, t, md); if (E.piq) { g.fillStyle = E.piq; pics(g, 0, -14, 60, 52, 15, Math.PI, TAU); }
   if (E.gren) { boule(g, -27 + fx * .4, -36, 20, 20, c); boule(g, 27 + fx * .4, -36, 20, 20, c); }
   boule(g, 0, 0, 57 * (E.gros ? 1.04 : 1), 49, c, .42, .2);
@@ -88,7 +91,7 @@ function visage(g, E, fx, t, md, o) {
   }
   if (md === 'tristesse') { const d = (t * .7) % 1; g.fillStyle = '#7CC6F0'; g.beginPath(); g.ellipse(ex + fx + 6, 6 + d * 26, 4.5, 6.5, 0, 0, TAU); g.fill(); }
   // nez, bouche
-  if (E.ois) { g.fillStyle = '#E9A23B'; g.beginPath(); g.moveTo(fx - 9, 6); g.quadraticCurveTo(fx, 0, fx + 9, 6); g.lineTo(fx, 18); g.fill(); g.fillStyle = '#C97F22'; g.beginPath(); g.moveTo(fx - 7, 12 + m * 2); g.lineTo(fx + 7, 12 + m * 2); g.lineTo(fx, 20 + m * 11); g.fill(); return; }
+  if (E.ois) { g.fillStyle = '#E9A23B'; g.beginPath(); g.moveTo(fx - 9, 6); g.quadraticCurveTo(fx, 0, fx + 9, 6); g.lineTo(fx, 18); g.fill(); g.fillStyle = '#C97F22'; g.beginPath(); g.moveTo(fx - 7, 12 + m * 2); g.lineTo(fx + 7, 12 + m * 2); g.lineTo(fx, 20 + m * 11); g.fill(); if (E.crete) { g.fillStyle = '#E2574C'; g.beginPath(); g.ellipse(fx, 29 + m * 9, 6, 9, 0, 0, TAU); g.fill(); } return; }
   const ny = E.gren ? 2 : 10; if (E.gren) { g.fillStyle = sombre(E.c, .4); for (const q of [-4, 4]) { g.beginPath(); g.arc(fx + q, ny - 6, 1.8, 0, TAU); g.fill(); } } else { g.fillStyle = E.masque || E.gros ? '#4A2C35' : '#D8737C'; g.beginPath(); g.moveTo(fx - 8, ny - 3); g.quadraticCurveTo(fx, ny - 8, fx + 8, ny - 3); g.quadraticCurveTo(fx + 5, ny + 6, fx, ny + 7); g.quadraticCurveTo(fx - 5, ny + 6, fx - 8, ny - 3); g.fill(); g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(fx - 2.5, ny - 3, 2.6, 1.5, 0, 0, TAU); g.fill(); }
   const my = ny + 10, w = E.gren ? 21 : 11; g.strokeStyle = '#4A2C35'; g.lineWidth = 3.6; g.lineCap = 'round';
   const ouv = Math.max(m, md === 'surprise' ? .8 : md === 'peur' ? 0 : o.rire ? .75 : 0);

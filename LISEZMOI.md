@@ -1,6 +1,6 @@
 # Petites Pattes
 
-Jeu éducatif pour les enfants de maternelle et de CP. Première partie : la grande section (27 jeux, 6 bonus, une histoire en 6 décors).
+Jeu éducatif de la petite section au CP : 91 jeux (20 en PS, 20 en MS, 27 en GS, 24 en CP), 8 bonus et une histoire par classe.
 
 ## Mettre en ligne
 1. Dépôt GitHub public `petites-pattes`.
@@ -10,9 +10,9 @@ Jeu éducatif pour les enfants de maternelle et de CP. Première partie : la gra
 Ensuite, chaque envoi sur `main` met à jour tous les appareils tout seul.
 
 ## Code
-- `dev/src/donnees.js` : mots, consignes, histoire. `fetes.js` : saisons et fêtes. `decor.js`, `persos.js` : dessins. `jeux1` à `jeux4.js` : les jeux. `bonus.js`, `scenes.js`, `parents.js`.
+- `dev/src/donnees.js` : mots, consignes, histoire. `fetes.js` : saisons et fêtes. `decor.js`, `persos.js` : dessins. `donnees2.js` : les quatre classes et leurs contenus. `jeux1` à `jeux4.js` : grande section ; `jeux-ps`, `jeux-ms`, `jeux-cp` : les autres classes. `bonus.js`, `scenes.js`, `parents.js`.
 - `python3 dev/build.py N` assemble le jeu (N = numéro de version, à augmenter à chaque envoi).
 - `dev/outils/` : fabrication des voix, musiques et images.
 
 ## Crédits
-Illustrations Fluent Emoji (Microsoft, MIT). Voix Kokoro (Apache 2.0), corpus SIWIS (CC BY 4.0). Instruments GeneralUser GS (S. Christian Collins). Polices Fredoka, Andika, Playwrite France (SIL OFL). QR code : qrcode-generator (MIT).
+Illustrations Fluent Emoji (Microsoft, MIT). Voix Kokoro (Apache 2.0), corpus SIWIS (CC BY 4.0), Jenny (Dioco), Supertonic 3 (Supertone, MIT). Instruments GeneralUser GS (S. Christian Collins). Polices Fredoka, Andika, Playwrite France (SIL OFL). QR code : qrcode-generator (MIT).

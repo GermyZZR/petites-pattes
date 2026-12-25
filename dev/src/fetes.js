@@ -33,7 +33,7 @@ function musDe(role, i = 0) { const m = FETE && FETE.mus; if (role === 'theme') 
 /* ambiance qui tombe ou qui flotte */
 class Ambiance {
   constructor(bi, dens = 1) {
-    this.k = (FETE && FETE.part) || { hiver: 'neige', printemps: 'petale', ete: 'pollen', automne: 'feuille' }[SAISON]; this.sup = FETE && FETE.part && SAISON === 'hiver' ? 'neige' : null; this.nuit = bi === 'nuit';
+    this.k = (FETE && FETE.part) || { hiver: 'neige', printemps: 'petale', ete: 'pollen', automne: 'feuille' }[SAISON]; const ch = BIO[bi] && BIO[bi].chaud; if (ch && this.k === 'neige') this.k = 'pollen'; this.sup = FETE && FETE.part && SAISON === 'hiver' && !ch ? 'neige' : null; this.nuit = bi === 'nuit';
     const n = Math.round({ neige: 60, petale: 20, pollen: 22, feuille: 16, confetti: 30, coeur: 14, note: 14 }[this.k] * dens * (QUAL < .8 ? .5 : 1)); this.p = []; for (let i = 0; i < n; i++) this.p.push(this.mk(this.k, 1)); if (this.sup) for (let i = 0; i < 24; i++) this.p.push(this.mk('neige', 1));
     if (this.nuit) for (let i = 0; i < 14; i++) this.p.push({ k: 'luc', x: rnd(W), y: rnd(H * .3, H * .9), a: rnd(9), z: 1, s: rnd(.6, 1.2) });
   }

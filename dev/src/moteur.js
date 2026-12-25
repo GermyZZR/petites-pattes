@@ -100,12 +100,16 @@ function brancheToucher() {
 
 /* ---- paquets de fichiers (voix, sons, images) ---- */
 const PK = {}, IM = {};
-async function charge(nom, prog) {
+async function charge(nom, prog, cle = nom) {
   const r = await fetch(nom + '.bin?v=' + (window.VERS_PK || {})[nom]); if (!r.ok) throw new Error(nom + ' ' + r.status);
   let buf; const tot = +r.headers.get('content-length');
   if (r.body && tot && prog) { const rd = r.body.getReader(), ch = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; ch.push(value); n += value.length; prog(Math.min(1, n / tot)); } const u = new Uint8Array(n); let o = 0; for (const c of ch) { u.set(c, o); o += c.length; } buf = u.buffer; } else buf = await r.arrayBuffer();
-  const n = new DataView(buf).getUint32(0, true), ix = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))); PK[nom] = { buf, ix, o: 4 + n };
+  const n = new DataView(buf).getUint32(0, true), ix = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))); PK[cle] = { buf, ix, o: 4 + n, nom };
 }
+/* voix au choix : la voix de base reste chargée et prend le relais si une phrase manque */
+const VOIX = [['', 'Voix habituelle'], ['voix-b', 'Voix douce'], ['voix-e', 'Voix d’homme']];
+let vxTok = 0;
+async function litVoix(prog) { const n = DB.reg.voixId || '', t = ++vxTok; if (!n || !(window.VERS_PK || {})[n]) { delete PK.vx; return true; } if (PK.vx && PK.vx.nom === n) return true; try { await charge(n, prog, 'tmp' + t); if (t === vxTok) PK.vx = PK['tmp' + t]; return t === vxTok; } catch (e) { if (t === vxTok) delete PK.vx; return false; } finally { delete PK['tmp' + t]; } }
 const bout = (p, k) => { const P = PK[p], i = P && P.ix[k]; return i ? P.buf.slice(P.o + i[0], P.o + i[0] + i[1]) : null; };
 function img(id) { // charge l'illustration à la demande ; renvoie null tant qu'elle n'est pas prête
   let m = IM[id]; if (m) return m.ok ? m : null; const b = bout('images', id); if (!b) return null;
@@ -136,9 +140,9 @@ async function dit(...cles) {
   for (const k of cles) {
     if (typeof k === 'number') { await new Promise((r) => setTimeout(r, k * 1000)); if (tok !== AU.tok) return false; continue; }
     if (k[0] === '@') { AU.qui = k.slice(1); continue; } // quel personnage bouge la bouche
-    if (!PK.voix || !PK.voix.ix[k]) { MANQUE[k] = 1; continue; }
+    const pq = PK.vx && PK.vx.ix[k] ? 'vx' : 'voix'; if (!PK[pq] || !PK[pq].ix[k]) { MANQUE[k] = 1; continue; }
     if (window.RAPIDE || !AU.ctx || DB.reg.voix === false) { await new Promise((r) => setTimeout(r, window.RAPIDE ? 5 : 700)); if (tok !== AU.tok) return false; continue; }
-    const b = await buffer('voix', k); if (tok !== AU.tok) return false; if (!b) continue;
+    const b = await buffer(pq, k); if (tok !== AU.tok) return false; if (!b) continue;
     await new Promise((res) => { const s = AU.ctx.createBufferSource(); s.buffer = b; s.connect(AU.v); s.onended = res; AU.src.push(s); s.start(); setTimeout(res, b.duration * 1000 + 400); });
     if (tok !== AU.tok) return false; await new Promise((r) => setTimeout(r, 90)); if (tok !== AU.tok) return false;
   }

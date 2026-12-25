@@ -11,10 +11,14 @@ pack('sons',[(os.path.basename(p)[2:-4],p) for p in sorted(glob.glob(A+'son/s_*.
 (R/'mus').mkdir(exist_ok=True)
 for p in glob.glob(A+'son/*.mp3'):
     if not os.path.basename(p).startswith('s_'): shutil.copy(p,R/'mus')
-if os.path.exists(A+'voix_idx.json'):
-    I=json.load(open(A+'voix_idx.json')); os.makedirs(A+'vmp3',exist_ok=True); L=[]
+for nom,X in (('voix','A'),('voix-b','B'),('voix-e','E')):
+    if not os.path.exists(A+f'idx_{X}.json'): continue
+    I=json.load(open(A+f'idx_{X}.json')); V=json.load(open(A+'voix.json')); I={k:w for k,w in I.items() if k in V}
+    if X!='A' and len(I)<len(V): print(nom,'incomplet',len(I),len(V)); continue
+    rj=json.load(open(A+f'rejet_{X}.json')) if os.path.exists(A+f'rejet_{X}.json') else []; I={k:w for k,w in I.items() if k not in rj}  # mots mal dits : la voix de base prend le relais
+    os.makedirs(A+'vmp3',exist_ok=True); L=[]; os.makedirs(A+'vmp3',exist_ok=True); L=[]
     for k,w in I.items():
-        m=A+'vmp3/'+os.path.basename(w)[:-4]+'.mp3'
+        m=A+'vmp3/'+X+os.path.basename(w)[:-4]+'.mp3'
         if not os.path.exists(m): subprocess.run(['ffmpeg','-y','-loglevel','error','-i',w,'-ac','1','-ar','24000','-b:a','48k','-write_xing','0','-id3v2_version','0',m])
         L.append((k,m))
-    pack('voix',L)
+    pack(nom,L)
