@@ -4,7 +4,8 @@ let INST = null; window.addEventListener('beforeinstallprompt', (e) => { e.preve
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const heberge = () => /^https?:$/.test(location.protocol) && !/claude|anthropic|localhost|127\.0/.test(location.hostname), installe = () => matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches && !document.fullscreenElement;
 const urlJeu = () => location.origin + location.pathname.replace(/index\.html$/, '');
-function pleinEcran() { if (installe() || document.fullscreenElement || !document.documentElement.requestFullscreen || !matchMedia('(pointer:coarse)').matches) { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} return; } document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }, () => {}); }
+function pleinEcran() { try { pleinEcran0(); } catch (e) {} } // jamais bloquant : un contrôle parental peut l'interdire
+function pleinEcran0() { if (installe() || document.fullscreenElement || !document.documentElement.requestFullscreen || !matchMedia('(pointer:coarse)').matches) { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} return; } document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }, () => {}); }
 function qr(t) { try { const q = qrcode(0, 'M'); q.addData(t); q.make(); return q.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); } catch (e) { return ''; } }
 let ongP = 'progres';
 function ouvreParents(o) { const P = $('#parents'); if (o) ongP = o; P.hidden = false; const p = prof(); if (AU.mus) AU.mus.volume = .08;

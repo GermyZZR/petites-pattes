@@ -1,5 +1,5 @@
 'use strict';
-window.VERS_PK={"voix": "68146b7e", "sons": "6f729117", "images": "cd60c285", "voix-b": "4c714e46", "voix-e": "2bd9a450", "mus": "c000888c"};const APP_VER='v4';
+window.VERS_PK={"voix": "68146b7e", "sons": "6f729117", "images": "cd60c285", "voix-b": "4c714e46", "voix-e": "2bd9a450", "mus": "c000888c"};const APP_VER='v5';
 /* ===== Moteur : écran, boucle, toucher, animations, son, sauvegarde ===== */
 const $ = (s, r) => (r || document).querySelector(s);
 const TAU = Math.PI * 2, clamp = (v, a, b) => (v < a ? a : v > b ? b : v), lerp = (a, b, t) => a + (b - a) * t;
@@ -126,9 +126,10 @@ function lisere(id, m, col = '#FFFDF7') { const k = id + col; if (LIS[k]) return
 
 /* ---- son ---- */
 const AU = { ctx: null, buf: {}, mus: null, musId: null, parle: 0, tok: 0, src: [], urls: {}, amp: 0 };
+const lance = (a) => { try { const p = a.play(); if (p) p.catch(() => {}); } catch (e) {} };
 function audioOn() {
-  if (!AU.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; AU.ctx = new C(); AU.v = AU.ctx.createGain(); AU.an = AU.ctx.createAnalyser(); AU.an.fftSize = 256; AU.anb = new Uint8Array(128); AU.v.connect(AU.an); AU.an.connect(AU.ctx.destination); AU.s = AU.ctx.createGain(); AU.s.connect(AU.ctx.destination); volumes(); }
-  if (AU.ctx.state !== 'running') AU.ctx.resume().catch(() => {}); if (AU.mus && AU.mus.paused && !document.hidden) AU.mus.play().catch(() => {});
+  if (!AU.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; try { AU.ctx = new C(); } catch (e) { return; } AU.v = AU.ctx.createGain(); AU.an = AU.ctx.createAnalyser(); AU.an.fftSize = 256; AU.anb = new Uint8Array(128); AU.v.connect(AU.an); AU.an.connect(AU.ctx.destination); AU.s = AU.ctx.createGain(); AU.s.connect(AU.ctx.destination); volumes(); }
+  if (AU.ctx.state !== 'running') AU.ctx.resume().catch(() => {}); if (AU.mus && AU.mus.paused && !document.hidden) lance(AU.mus);
 }
 function volumes() { const r = DB.reg; if (AU.v) { AU.v.gain.value = r.voix === false ? 0 : 1.25; AU.s.gain.value = r.sons === false ? 0 : .75; } }
 async function buffer(p, k) { const id = p + k; if (AU.buf[id]) return AU.buf[id]; const b = bout(p, k); if (!b || !AU.ctx) return null; try { const d = await new Promise((res, rej) => { const q = AU.ctx.decodeAudioData(b, res, rej); if (q && q.catch) q.catch(rej); }); if (p === 'sons') AU.buf[id] = d; return d; } catch (e) { return null; } }
@@ -153,7 +154,7 @@ function bouche() { if (!AU.parle || !AU.an) return AU.parle ? (Math.sin(TT * 18
 async function musique(id) {
   if (AU.musId === id) return; AU.musId = id; if (AU.mus) { const o = AU.mus; AU.mus = null; let v = o.volume; const f = setInterval(() => { v -= .04; if (v <= 0) { clearInterval(f); o.pause(); } else o.volume = v; }, 40); }
   if (!id) return; let u = AU.urls[id]; if (!u) { try { const r = await fetch(`mus/${id}.mp3?v=${(window.VERS_PK || {}).mus}`); if (!r.ok) return; u = AU.urls[id] = URL.createObjectURL(await r.blob()); } catch (e) { return; } } if (AU.musId !== id) return;
-  const a = new Audio(u); a.loop = true; a.volume = 0; AU.mus = a; if (!document.hidden) a.play().catch(() => {});
+  const a = new Audio(u); a.loop = true; a.volume = 0; AU.mus = a; if (!document.hidden) lance(a);
 }
 function tickMus() { const a = AU.mus; if (!a) return; const c = DB.reg.musique === false ? 0 : AU.parle ? .09 : .3; a.volume = clamp(a.volume + clamp(c - a.volume, -.03, .012), 0, 1); }
 
@@ -1884,7 +1885,8 @@ let INST = null; window.addEventListener('beforeinstallprompt', (e) => { e.preve
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const heberge = () => /^https?:$/.test(location.protocol) && !/claude|anthropic|localhost|127\.0/.test(location.hostname), installe = () => matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches && !document.fullscreenElement;
 const urlJeu = () => location.origin + location.pathname.replace(/index\.html$/, '');
-function pleinEcran() { if (installe() || document.fullscreenElement || !document.documentElement.requestFullscreen || !matchMedia('(pointer:coarse)').matches) { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} return; } document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }, () => {}); }
+function pleinEcran() { try { pleinEcran0(); } catch (e) {} } // jamais bloquant : un contrôle parental peut l'interdire
+function pleinEcran0() { if (installe() || document.fullscreenElement || !document.documentElement.requestFullscreen || !matchMedia('(pointer:coarse)').matches) { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} return; } document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }, () => {}); }
 function qr(t) { try { const q = qrcode(0, 'M'); q.addData(t); q.make(); return q.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); } catch (e) { return ''; } }
 let ongP = 'progres';
 function ouvreParents(o) { const P = $('#parents'); if (o) ongP = o; P.hidden = false; const p = prof(); if (AU.mus) AU.mus.volume = .08;
@@ -1914,9 +1916,9 @@ async function copie(t, msg, ok, b) { try { await navigator.clipboard.writeText(
 (async function () {
   const bar = $('#barre'), et = { images: 0, sons: 0, voix: 0 }, P = { images: .25, sons: .1, voix: .65 }, maj = () => (bar.style.width = 3 + 97 * Object.keys(P).reduce((s, k) => s + P[k] * et[k], 0) + '%');
   try { if (!DB.prof[DB.cur]) DB.cur = 0; litClasse(); litTheme(); resize(); window.addEventListener('resize', () => { resize(); if (scene && !(scene instanceof Jeu) && !(scene instanceof Bonus) && $('#parents').hidden && scene.constructor.length === 0) { clearTimeout(window._rz); window._rz = setTimeout(() => { if (scene && !(scene instanceof Jeu) && !(scene instanceof Bonus) && !(scene instanceof Victoire) && !(scene instanceof Intro) && !(scene instanceof Final)) setScene(new scene.constructor()); }, 250); } });
-    await Promise.all([...Object.keys(P).map(async (k) => { for (let i = 0; ; i++) { try { await charge(k, (q) => { et[k] = q; maj(); }); break; } catch (e) { if (i > 2) throw e; await new Promise((r) => setTimeout(r, 900)); } } et[k] = 1; maj(); }), Promise.all(['600 40px Titre', '400 40px Script', '400 40px Ecole'].map((f) => document.fonts.load(f, 'aéB').catch(() => {})))]);
+    await Promise.all([...Object.keys(P).map(async (k) => { for (let i = 0; ; i++) { try { await charge(k, (q) => { et[k] = q; maj(); }); break; } catch (e) { if (i > 2) throw e; await new Promise((r) => setTimeout(r, 900)); } } et[k] = 1; maj(); }), Promise.all(['600 40px Titre', '400 40px Script', '400 40px Ecole'].map((f) => Promise.race([document.fonts.load(f, 'aéB').catch(() => {}), new Promise((r) => setTimeout(r, 4000))])))]);
     Object.keys(IMG).concat(FETE ? FETE.sol : [], ALBUM).forEach((k) => PK.images.ix[k] && img(k)); brancheToucher(); setInterval(tickMus, 50); setInterval(() => { const p = prof(); if (p && !document.hidden && scene && !(scene instanceof Titre)) { p.tps += 10; save(); } }, 1e4);
-    document.addEventListener('visibilitychange', () => { if (document.hidden) { if (AU.mus) AU.mus.pause(); if (AU.ctx) AU.ctx.suspend(); } else { if (AU.ctx) AU.ctx.resume(); if (AU.mus) AU.mus.play().catch(() => {}); const a = FID, b = SAISON; litTheme(); if ((a !== FID || b !== SAISON) && scene instanceof Accueil) setScene(new Accueil()); } });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { SESS.p0 = Date.now(); if (AU.mus) AU.mus.pause(); if (AU.ctx) AU.ctx.suspend(); } else { if (SESS.p0) { const d = Date.now() - SESS.p0; SESS.t0 = d > 18e5 ? Date.now() : SESS.t0 + d; SESS.p0 = 0; if (d > 18e5 && scene instanceof Dodo) setScene(new Titre()); } if (AU.ctx) AU.ctx.resume(); if (AU.mus) lance(AU.mus); const a = FID, b = SAISON; litTheme(); if ((a !== FID || b !== SAISON) && scene instanceof Accueil) setScene(new Accueil()); } });
     window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && scene && scene.o) { const b = scene.o.find((o) => o.btn && o.ic === 'home'); if (b) b.tap(b); } });
     setScene(new Titre()); litVoix(); requestAnimationFrame(loop); window._ppOK = 1; const c = $('#charge'); c.style.opacity = 0; setTimeout(() => c.remove(), 600);
   } catch (e) { if (window._ppErr) window._ppErr(e && e.message || e); return; }

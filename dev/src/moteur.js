@@ -125,9 +125,10 @@ function lisere(id, m, col = '#FFFDF7') { const k = id + col; if (LIS[k]) return
 
 /* ---- son ---- */
 const AU = { ctx: null, buf: {}, mus: null, musId: null, parle: 0, tok: 0, src: [], urls: {}, amp: 0 };
+const lance = (a) => { try { const p = a.play(); if (p) p.catch(() => {}); } catch (e) {} };
 function audioOn() {
-  if (!AU.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; AU.ctx = new C(); AU.v = AU.ctx.createGain(); AU.an = AU.ctx.createAnalyser(); AU.an.fftSize = 256; AU.anb = new Uint8Array(128); AU.v.connect(AU.an); AU.an.connect(AU.ctx.destination); AU.s = AU.ctx.createGain(); AU.s.connect(AU.ctx.destination); volumes(); }
-  if (AU.ctx.state !== 'running') AU.ctx.resume().catch(() => {}); if (AU.mus && AU.mus.paused && !document.hidden) AU.mus.play().catch(() => {});
+  if (!AU.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; try { AU.ctx = new C(); } catch (e) { return; } AU.v = AU.ctx.createGain(); AU.an = AU.ctx.createAnalyser(); AU.an.fftSize = 256; AU.anb = new Uint8Array(128); AU.v.connect(AU.an); AU.an.connect(AU.ctx.destination); AU.s = AU.ctx.createGain(); AU.s.connect(AU.ctx.destination); volumes(); }
+  if (AU.ctx.state !== 'running') AU.ctx.resume().catch(() => {}); if (AU.mus && AU.mus.paused && !document.hidden) lance(AU.mus);
 }
 function volumes() { const r = DB.reg; if (AU.v) { AU.v.gain.value = r.voix === false ? 0 : 1.25; AU.s.gain.value = r.sons === false ? 0 : .75; } }
 async function buffer(p, k) { const id = p + k; if (AU.buf[id]) return AU.buf[id]; const b = bout(p, k); if (!b || !AU.ctx) return null; try { const d = await new Promise((res, rej) => { const q = AU.ctx.decodeAudioData(b, res, rej); if (q && q.catch) q.catch(rej); }); if (p === 'sons') AU.buf[id] = d; return d; } catch (e) { return null; } }
@@ -152,7 +153,7 @@ function bouche() { if (!AU.parle || !AU.an) return AU.parle ? (Math.sin(TT * 18
 async function musique(id) {
   if (AU.musId === id) return; AU.musId = id; if (AU.mus) { const o = AU.mus; AU.mus = null; let v = o.volume; const f = setInterval(() => { v -= .04; if (v <= 0) { clearInterval(f); o.pause(); } else o.volume = v; }, 40); }
   if (!id) return; let u = AU.urls[id]; if (!u) { try { const r = await fetch(`mus/${id}.mp3?v=${(window.VERS_PK || {}).mus}`); if (!r.ok) return; u = AU.urls[id] = URL.createObjectURL(await r.blob()); } catch (e) { return; } } if (AU.musId !== id) return;
-  const a = new Audio(u); a.loop = true; a.volume = 0; AU.mus = a; if (!document.hidden) a.play().catch(() => {});
+  const a = new Audio(u); a.loop = true; a.volume = 0; AU.mus = a; if (!document.hidden) lance(a);
 }
 function tickMus() { const a = AU.mus; if (!a) return; const c = DB.reg.musique === false ? 0 : AU.parle ? .09 : .3; a.volume = clamp(a.volume + clamp(c - a.volume, -.03, .012), 0, 1); }
 
