@@ -10,7 +10,7 @@ Jeu éducatif de la petite section au CP : 91 jeux (20 en PS, 20 en MS, 27 en GS
 Ensuite, chaque envoi sur `main` met à jour tous les appareils tout seul.
 
 ## Code
-- `dev/src/donnees.js` : mots, consignes, histoire. `fetes.js` : saisons et fêtes. `decor.js`, `persos.js` : dessins. `donnees2.js` : les quatre classes et leurs contenus. `jeux1` à `jeux4.js` : grande section ; `jeux-ps`, `jeux-ms`, `jeux-cp` : les autres classes. `bonus.js`, `scenes.js`, `parents.js`.
+- `dev/src/donnees.js` : mots, consignes, histoire. `fetes.js` : saisons et fêtes. `decor.js`, `persos.js` : dessins. `donnees2.js` : les quatre classes et leurs contenus. `jeux1` à `jeux4.js` : grande section ; `jeux-ps`, `jeux-ms`, `jeux-cp`, `jeux-cp2` (jeux d'action) : les autres classes. `bonus.js`, `scenes.js`, `parents.js`.
 - `python3 dev/build.py N` assemble le jeu (N = numéro de version, à augmenter à chaque envoi).
 - `dev/outils/` : fabrication des voix, musiques et images.
 
