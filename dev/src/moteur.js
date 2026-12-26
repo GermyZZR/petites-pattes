@@ -131,7 +131,7 @@ function audioOn() {
   if (AU.ctx.state !== 'running') AU.ctx.resume().catch(() => {}); if (AU.mus && AU.mus.paused && !document.hidden) lance(AU.mus);
 }
 function volumes() { const r = DB.reg; if (AU.v) { AU.v.gain.value = r.voix === false ? 0 : 1.25; AU.s.gain.value = r.sons === false ? 0 : .75; } }
-async function buffer(p, k) { const id = p + k; if (AU.buf[id]) return AU.buf[id]; const b = bout(p, k); if (!b || !AU.ctx) return null; try { const d = await new Promise((res, rej) => { const q = AU.ctx.decodeAudioData(b, res, rej); if (q && q.catch) q.catch(rej); }); if (p === 'sons') AU.buf[id] = d; return d; } catch (e) { return null; } }
+async function buffer(p, k) { const id = p + k; if (AU.buf[id]) return AU.buf[id]; const b = bout(p, k); if (!b || !AU.ctx) return null; try { const d = await new Promise((res, rej) => { const q = AU.ctx.decodeAudioData(b, res, rej); if (q && q.catch) q.catch(rej); }); if (p === 'sons' || p === 'musique') AU.buf[id] = d; return d; } catch (e) { return null; } }
 async function sfx(k, vol = 1, rate = 1) { if (!AU.ctx || DB.reg.sons === false) return; const b = await buffer('sons', k); if (!b) return; const s = AU.ctx.createBufferSource(), g = AU.ctx.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g); g.connect(AU.s); s.start(); }
 /* parle une suite de phrases ; toute nouvelle prise de parole coupe la précédente. Renvoie true si dite jusqu'au bout */
 const MANQUE = window.MANQUE = {};

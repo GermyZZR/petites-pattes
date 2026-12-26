@@ -8,6 +8,7 @@ def pack(n,items):
     j=json.dumps(ix,separators=(',',':')).encode(); (R/f'{n}.bin').write_bytes(struct.pack('<I',len(j))+j+b''.join(parts)); print(n,len(ix),(R/f'{n}.bin').stat().st_size//1024,'Ko')
 pack('images',[(os.path.basename(p)[:-5],p) for p in sorted(glob.glob(A+'webp/*.webp'))])
 pack('sons',[(os.path.basename(p)[2:-4],p) for p in sorted(glob.glob(A+'son/s_*.mp3'))])
+pack('musique',[(os.path.basename(p)[:-4],p) for p in sorted(glob.glob(A+'instr/*.mp3'))])
 (R/'mus').mkdir(exist_ok=True)
 for p in glob.glob(A+'son/*.mp3'):
     if not os.path.basename(p).startswith('s_'): shutil.copy(p,R/'mus')
