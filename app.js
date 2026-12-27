@@ -1,5 +1,5 @@
 'use strict';
-window.VERS_PK={"voix": "915eecf7", "sons": "6f729117", "images": "cd60c285", "musique": "584a03ac", "voix-a": "863ccb25", "voix-b": "92de263c", "voix-e": "1733bddb", "mus": "c000888c"};const APP_VER='v13';
+window.VERS_PK={"voix": "31c3d5e3", "sons": "6f729117", "images": "cd60c285", "musique": "584a03ac", "voix-a": "c97e200b", "voix-b": "92de263c", "voix-e": "1733bddb", "mus": "c000888c"};const APP_VER='v14';
 /* ===== Moteur : écran, boucle, toucher, animations, son, sauvegarde ===== */
 const $ = (s, r) => (r || document).querySelector(s);
 const TAU = Math.PI * 2, clamp = (v, a, b) => (v < a ? a : v > b ? b : v), lerp = (a, b, t) => a + (b - a) * t;
@@ -161,6 +161,7 @@ function tickMus() { const a = AU.mus; if (!a) return; const c = DB.reg.musique 
 /* ---- sauvegarde ---- */
 const CLE = 'petites-pattes-1'; let DB = { reg: {}, prof: [], cur: 0 };
 try { const s = JSON.parse(localStorage.getItem(CLE)); if (s && s.prof) DB = Object.assign(DB, s); } catch (e) {}
+if (!DB.reg.voixDef) { DB.reg.voixId = ''; DB.reg.voixDef = 1; try { localStorage.setItem(CLE, JSON.stringify(DB)); } catch (e) {} } // une seule fois : les jeux déjà installés passent à la nouvelle voix par défaut, puis le choix des parents est respecté
 function save() { try { localStorage.setItem(CLE, JSON.stringify(DB)); } catch (e) {} }
 const prof = () => DB.prof[DB.cur] || null;
 const neuf = (av) => ({ av, nom: '', classe: 'gs', pas: 0, intro: 0, fait: {}, niv: {}, ch: {}, gom: {}, err: {}, tps: 0, an: 0 });

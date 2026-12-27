@@ -160,6 +160,7 @@ function tickMus() { const a = AU.mus; if (!a) return; const c = DB.reg.musique 
 /* ---- sauvegarde ---- */
 const CLE = 'petites-pattes-1'; let DB = { reg: {}, prof: [], cur: 0 };
 try { const s = JSON.parse(localStorage.getItem(CLE)); if (s && s.prof) DB = Object.assign(DB, s); } catch (e) {}
+if (!DB.reg.voixDef) { DB.reg.voixId = ''; DB.reg.voixDef = 1; try { localStorage.setItem(CLE, JSON.stringify(DB)); } catch (e) {} } // une seule fois : les jeux déjà installés passent à la nouvelle voix par défaut, puis le choix des parents est respecté
 function save() { try { localStorage.setItem(CLE, JSON.stringify(DB)); } catch (e) {} }
 const prof = () => DB.prof[DB.cur] || null;
 const neuf = (av) => ({ av, nom: '', classe: 'gs', pas: 0, intro: 0, fait: {}, niv: {}, ch: {}, gom: {}, err: {}, tps: 0, an: 0 });
