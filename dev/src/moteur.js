@@ -107,7 +107,7 @@ async function charge(nom, prog, cle = nom) {
   const n = new DataView(buf).getUint32(0, true), ix = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))); PK[cle] = { buf, ix, o: 4 + n, nom };
 }
 /* voix au choix : la voix de base reste chargée et prend le relais si une phrase manque */
-const VOIX = [['', 'Voix habituelle'], ['voix-b', 'Voix douce'], ['voix-e', 'Voix d’homme']];
+const VOIX = [['', 'Anne-Sophie'], ['voix-a', 'Voix d’origine'], ['voix-b', 'Voix douce'], ['voix-e', 'Voix d’homme']];
 let vxTok = 0;
 async function litVoix(prog) { const n = DB.reg.voixId || '', t = ++vxTok; if (!n || !(window.VERS_PK || {})[n]) { delete PK.vx; return true; } if (PK.vx && PK.vx.nom === n) return true; try { await charge(n, prog, 'tmp' + t); if (t === vxTok) PK.vx = PK['tmp' + t]; return t === vxTok; } catch (e) { if (t === vxTok) delete PK.vx; return false; } finally { delete PK['tmp' + t]; } }
 const bout = (p, k) => { const P = PK[p], i = P && P.ix[k]; return i ? P.buf.slice(P.o + i[0], P.o + i[0] + i[1]) : null; };
