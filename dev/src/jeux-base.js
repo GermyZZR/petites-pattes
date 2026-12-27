@@ -9,11 +9,14 @@ class Jeu extends Sc {
   get X0() { return SL + 176; } get X1() { return W - SRI - 24; } get cx() { return (this.X0 + this.X1) / 2; }
   enter() { this.dec = decor(this.bi); this.amb = new Ambiance(this.bi, .5); musique(this.mus || (this.bi === 'nuit' ? musDe('calme') : musDe('jeu', Math.max(0, ORDRE_JEUX.indexOf(this.id))))); this.busy = true; if (this.prepare) this.prepare(); this.debut(); }
   async debut() { await wait(.35); const p = prof(); if (!p.fait[this.id] || this.hist) await dit('@hote', 'i.' + this.id); else await dit('t.' + this.id); if (scene === this) this.suite(); }
-  async suite() { this.i++; if (this.i >= this.N) return this.fin(); this.errT = 0; this.cible = null; this.cons = []; if (!this.garde) this.vide(this.permanent); await this.tour(this.i); this.busy = false; this.inact = 0; this.redis(); }
+  async suite() { this.i++; if (this.i >= this.N) return this.fin(); this.seul(); this.cible = null; this.cons = []; if (!this.garde) this.vide(this.permanent); await this.tour(this.i); this.busy = false; this.inact = 0; this.redis(); }
+  /* la main d'aide s'en va dès qu'on réussit (ou qu'on touche une réponse) ; elle ne revient qu'après deux nouvelles erreurs de suite ou un long silence */
+  seul() { this.errT = 0; this.aide = 0; this.dejaDit = 0; }
+  down(x, y) { if (!this.busy && this.aide) { const o = this.touche(x, y); if (o ? !o.btn : this.vaDown) this.aide = 0; } super.down(x, y); }
   redis() { this.inact = 0; if (this.rejoue && !this.busy) this.rejoue(); else dit(...this.cons); }
   /* bonne réponse : fête, puis question suivante */
-  async ok(x, y, ...apres) { if (this.busy) return; this.busy = true; this.rea = 1; this.cible = null; burst(x, y, 22); sfx(pick(['ok', 'ok2'])); await wait(.25); await dit(...apres, 'ok.' + rint(0, 9)); await wait(.2); if (this.sortie) await this.sortie(); this.suite(); }
-  petit(x, y) { burst(x, y, 8, { v: 220 }); sfx('gomme', .6); }
+  async ok(x, y, ...apres) { if (this.busy) return; this.busy = true; this.seul(); this.rea = 1; this.cible = null; burst(x, y, 22); sfx(pick(['ok', 'ok2'])); await wait(.25); await dit(...apres, 'ok.' + rint(0, 9)); await wait(.2); if (this.sortie) await this.sortie(); this.suite(); }
+  petit(x, y) { this.seul(); burst(x, y, 8, { v: 220 }); sfx('gomme', .6); }
   ko(o, ...dire) { this.err++; this.errT++; if (o) o.sh = 1; this.rea = -1; sfx('ko', .8); dit(...(dire.length ? dire : ['ko.' + rint(0, 4)])); this.aide = this.errT >= 2; }
   async fin() {
     this.busy = true; const p = prof(), d = p.fait[this.id] = (p.fait[this.id] || 0) + 1; if (this.err <= 2) p.niv[this.id] = Math.min(3, this.niv + 1); else if (this.err > 7) p.niv[this.id] = Math.max(1, this.niv - 1);
