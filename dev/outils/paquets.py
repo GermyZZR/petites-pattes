@@ -12,8 +12,8 @@ pack('musique',[(os.path.basename(p)[:-4],p) for p in sorted(glob.glob(A+'instr/
 (R/'mus').mkdir(exist_ok=True)
 for p in glob.glob(A+'son/*.mp3'):
     if not os.path.basename(p).startswith('s_'): shutil.copy(p,R/'mus')
-# voix (par défaut) : narratrice Anne-Sophie (ElevenLabs, idx_S) ; les animaux, l'anglais et les phrases pas encore enregistrées viennent de A.
-# voix-a : l'ancienne narratrice, au choix dans les réglages.
+# voix (par défaut) : idx_S = narratrice Anne-Sophie, animaux et anglais (ElevenLabs) ; ce qui n'est pas encore enregistré vient de A.
+# voix-a : les anciennes voix, au choix dans les réglages.
 def mp3(X,w):
     m=A+'vmp3/'+X+os.path.basename(w)[:-4]+'.mp3'; os.makedirs(A+'vmp3',exist_ok=True)
     if not os.path.exists(m): subprocess.run(['ffmpeg','-y','-loglevel','error','-i',w,'-ac','1',*(['-ar','32000','-b:a','64k'] if X=='S' else ['-ar','24000','-b:a','48k']),'-write_xing','0','-id3v2_version','0',m],check=True)
