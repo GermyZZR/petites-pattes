@@ -1,5 +1,5 @@
 'use strict';
-window.VERS_PK={"voix": "8cb59199", "sons": "6f729117", "images": "cd60c285", "musique": "584a03ac", "voix-a": "3dd78f53", "voix-b": "92de263c", "voix-e": "1733bddb", "mus": "c000888c"};const APP_VER='v16';
+window.VERS_PK={"voix": "8cb59199", "sons": "6f729117", "images": "cd60c285", "musique": "584a03ac", "voix-a": "3dd78f53", "voix-b": "92de263c", "voix-e": "1733bddb", "mus": "c000888c"};const APP_VER='v17';
 /* ===== Moteur : écran, boucle, toucher, animations, son, sauvegarde ===== */
 const $ = (s, r) => (r || document).querySelector(s);
 const TAU = Math.PI * 2, clamp = (v, a, b) => (v < a ? a : v > b ? b : v), lerp = (a, b, t) => a + (b - a) * t;
@@ -137,8 +137,8 @@ async function sfx(k, vol = 1, rate = 1) { if (!AU.ctx || DB.reg.sons === false)
 /* parle une suite de phrases ; toute nouvelle prise de parole coupe la précédente. Renvoie true si dite jusqu'au bout */
 const MANQUE = window.MANQUE = {};
 /* hauteur de la voix de chaque personnage, réglée par les parents */
-let VQUI = null; const HAUT = [.84, .92, 1, 1.09, 1.18], RIEN = 2; let HESSAI = null;
-const quiDit = (k) => { if (!VQUI) VQUI = voixPlus(toutesLesVoix()); return VQUI[k] ? VQUI[k][0] : 'n'; }, hautDe = (p) => { const h = HESSAI && HESSAI.p === p ? HESSAI.h : (DB.reg.haut || {})[p]; return HAUT[h === undefined ? RIEN : h] || 1; };
+let VQUI = null; const HAUT = [.84, .92, 1, 1.09, 1.18], HDEF = { renard: 3, grenouille: 3, herisson: 3, ours: 3, husky: 4 }, hDef = (p) => HDEF[p] === undefined ? 2 : HDEF[p]; let HESSAI = null;
+const quiDit = (k) => { if (!VQUI) VQUI = voixPlus(toutesLesVoix()); return VQUI[k] ? VQUI[k][0] : 'n'; }, hautDe = (p, autre) => { const h = HESSAI && HESSAI.p === p ? HESSAI.h : (DB.reg.haut || {})[p]; return HAUT[h === undefined ? (autre ? 2 : hDef(p)) : h] || 1; }; // les hauteurs par défaut sont faites pour les voix par défaut, pas pour les autres voix au choix
 function voixStop() { AU.tok++; AU.src.forEach((s) => { try { s.stop(); } catch (e) {} }); AU.src = []; AU.parle = 0; AU.qui = null; }
 async function dit(...cles) {
   voixStop(); const tok = AU.tok; AU.parle = 1; AU.derniere = cles;
@@ -148,7 +148,7 @@ async function dit(...cles) {
     const pq = PK.vx && PK.vx.ix[k] ? 'vx' : 'voix'; if (!PK[pq] || !PK[pq].ix[k]) { MANQUE[k] = 1; continue; }
     if (window.RAPIDE || !AU.ctx || DB.reg.voix === false) { await new Promise((r) => setTimeout(r, window.RAPIDE ? 5 : 700)); if (tok !== AU.tok) return false; continue; }
     const b = await buffer(pq, k); if (tok !== AU.tok) return false; if (!b) continue;
-    await new Promise((res) => { const s = AU.ctx.createBufferSource(), v = hautDe(quiDit(k)); s.buffer = b; s.playbackRate.value = v; s.connect(AU.v); s.onended = res; AU.src.push(s); s.start(); setTimeout(res, b.duration * 1000 / v + 400); });
+    await new Promise((res) => { const s = AU.ctx.createBufferSource(), v = hautDe(quiDit(k), pq === 'vx'); s.buffer = b; s.playbackRate.value = v; s.connect(AU.v); s.onended = res; AU.src.push(s); s.start(); setTimeout(res, b.duration * 1000 / v + 400); });
     if (tok !== AU.tok) return false; await new Promise((r) => setTimeout(r, 90)); if (tok !== AU.tok) return false;
   }
   AU.parle = 0; AU.qui = null; return true;
@@ -2196,7 +2196,7 @@ function glisseP(P) {
 const VANIM = Object.keys(PERSOS).map((k) => [k, PERSOS[k][0]]).concat([['poussin', 'Piou'], ['e', 'Anglais']]);
 /* écouter un animal, essayer une hauteur de voix, puis valider */
 function regleVoix(P, k) {
-  const R = $('#regl', P), nom = VANIM.find((x) => x[0] === k)[1], garde = () => { const h = (DB.reg.haut || {})[k]; return h === undefined ? RIEN : h; }; quiDit('ui.bonjour'); const L = [PRESENTE[k]].concat(Object.keys(VQUI).filter((x) => VQUI[x][0] === k && x !== PRESENTE[k] && VQUI[x][1].length > 12)); let n = 0; HESSAI = { p: k, h: garde() };
+  const R = $('#regl', P), nom = VANIM.find((x) => x[0] === k)[1], garde = () => { const h = (DB.reg.haut || {})[k]; return h === undefined ? (PK.vx ? 2 : hDef(k)) : h; }; quiDit('ui.bonjour'); const L = [PRESENTE[k]].concat(Object.keys(VQUI).filter((x) => VQUI[x][0] === k && x !== PRESENTE[k] && VQUI[x][1].length > 12)); let n = 0; HESSAI = { p: k, h: garde() };
   const parle = () => { audioOn(); $('#tx', R).textContent = '« ' + VQUI[L[n]][1] + ' »'; if (DB.reg.voix === false) return ($('#etv', R).textContent = 'Les voix sont coupées : coche « Voix » plus haut pour les entendre.'); dit(L[n]); };
   const etat = () => { R.querySelectorAll('[data-h]').forEach((b) => b.classList.toggle('on', +b.dataset.h === HESSAI.h)); $('#vok', R).disabled = HESSAI.h === garde(); };
   R.hidden = false; R.innerHTML = `<p><b>${nom}</b></p><p id="tx"></p><div class="seg">${['Très grave', 'Plus grave', 'Normale', 'Plus aiguë', 'Très aiguë'].map((l, i) => `<button data-h="${i}">${l}</button>`).join('')}</div><div class="r"><button id="vre">Réécouter</button><button id="vau">Autre phrase</button><button class="v" id="vok">Valider cette voix</button></div><p id="etv" role="status"></p>`;

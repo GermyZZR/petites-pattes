@@ -136,8 +136,8 @@ async function sfx(k, vol = 1, rate = 1) { if (!AU.ctx || DB.reg.sons === false)
 /* parle une suite de phrases ; toute nouvelle prise de parole coupe la précédente. Renvoie true si dite jusqu'au bout */
 const MANQUE = window.MANQUE = {};
 /* hauteur de la voix de chaque personnage, réglée par les parents */
-let VQUI = null; const HAUT = [.84, .92, 1, 1.09, 1.18], RIEN = 2; let HESSAI = null;
-const quiDit = (k) => { if (!VQUI) VQUI = voixPlus(toutesLesVoix()); return VQUI[k] ? VQUI[k][0] : 'n'; }, hautDe = (p) => { const h = HESSAI && HESSAI.p === p ? HESSAI.h : (DB.reg.haut || {})[p]; return HAUT[h === undefined ? RIEN : h] || 1; };
+let VQUI = null; const HAUT = [.84, .92, 1, 1.09, 1.18], HDEF = { renard: 3, grenouille: 3, herisson: 3, ours: 3, husky: 4 }, hDef = (p) => HDEF[p] === undefined ? 2 : HDEF[p]; let HESSAI = null;
+const quiDit = (k) => { if (!VQUI) VQUI = voixPlus(toutesLesVoix()); return VQUI[k] ? VQUI[k][0] : 'n'; }, hautDe = (p, autre) => { const h = HESSAI && HESSAI.p === p ? HESSAI.h : (DB.reg.haut || {})[p]; return HAUT[h === undefined ? (autre ? 2 : hDef(p)) : h] || 1; }; // les hauteurs par défaut sont faites pour les voix par défaut, pas pour les autres voix au choix
 function voixStop() { AU.tok++; AU.src.forEach((s) => { try { s.stop(); } catch (e) {} }); AU.src = []; AU.parle = 0; AU.qui = null; }
 async function dit(...cles) {
   voixStop(); const tok = AU.tok; AU.parle = 1; AU.derniere = cles;
@@ -147,7 +147,7 @@ async function dit(...cles) {
     const pq = PK.vx && PK.vx.ix[k] ? 'vx' : 'voix'; if (!PK[pq] || !PK[pq].ix[k]) { MANQUE[k] = 1; continue; }
     if (window.RAPIDE || !AU.ctx || DB.reg.voix === false) { await new Promise((r) => setTimeout(r, window.RAPIDE ? 5 : 700)); if (tok !== AU.tok) return false; continue; }
     const b = await buffer(pq, k); if (tok !== AU.tok) return false; if (!b) continue;
-    await new Promise((res) => { const s = AU.ctx.createBufferSource(), v = hautDe(quiDit(k)); s.buffer = b; s.playbackRate.value = v; s.connect(AU.v); s.onended = res; AU.src.push(s); s.start(); setTimeout(res, b.duration * 1000 / v + 400); });
+    await new Promise((res) => { const s = AU.ctx.createBufferSource(), v = hautDe(quiDit(k), pq === 'vx'); s.buffer = b; s.playbackRate.value = v; s.connect(AU.v); s.onended = res; AU.src.push(s); s.start(); setTimeout(res, b.duration * 1000 / v + 400); });
     if (tok !== AU.tok) return false; await new Promise((r) => setTimeout(r, 90)); if (tok !== AU.tok) return false;
   }
   AU.parle = 0; AU.qui = null; return true;

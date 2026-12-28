@@ -30,7 +30,7 @@ function glisseP(P) {
 const VANIM = Object.keys(PERSOS).map((k) => [k, PERSOS[k][0]]).concat([['poussin', 'Piou'], ['e', 'Anglais']]);
 /* écouter un animal, essayer une hauteur de voix, puis valider */
 function regleVoix(P, k) {
-  const R = $('#regl', P), nom = VANIM.find((x) => x[0] === k)[1], garde = () => { const h = (DB.reg.haut || {})[k]; return h === undefined ? RIEN : h; }; quiDit('ui.bonjour'); const L = [PRESENTE[k]].concat(Object.keys(VQUI).filter((x) => VQUI[x][0] === k && x !== PRESENTE[k] && VQUI[x][1].length > 12)); let n = 0; HESSAI = { p: k, h: garde() };
+  const R = $('#regl', P), nom = VANIM.find((x) => x[0] === k)[1], garde = () => { const h = (DB.reg.haut || {})[k]; return h === undefined ? (PK.vx ? 2 : hDef(k)) : h; }; quiDit('ui.bonjour'); const L = [PRESENTE[k]].concat(Object.keys(VQUI).filter((x) => VQUI[x][0] === k && x !== PRESENTE[k] && VQUI[x][1].length > 12)); let n = 0; HESSAI = { p: k, h: garde() };
   const parle = () => { audioOn(); $('#tx', R).textContent = '« ' + VQUI[L[n]][1] + ' »'; if (DB.reg.voix === false) return ($('#etv', R).textContent = 'Les voix sont coupées : coche « Voix » plus haut pour les entendre.'); dit(L[n]); };
   const etat = () => { R.querySelectorAll('[data-h]').forEach((b) => b.classList.toggle('on', +b.dataset.h === HESSAI.h)); $('#vok', R).disabled = HESSAI.h === garde(); };
   R.hidden = false; R.innerHTML = `<p><b>${nom}</b></p><p id="tx"></p><div class="seg">${['Très grave', 'Plus grave', 'Normale', 'Plus aiguë', 'Très aiguë'].map((l, i) => `<button data-h="${i}">${l}</button>`).join('')}</div><div class="r"><button id="vre">Réécouter</button><button id="vau">Autre phrase</button><button class="v" id="vok">Valider cette voix</button></div><p id="etv" role="status"></p>`;
