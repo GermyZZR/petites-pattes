@@ -135,6 +135,9 @@ async function buffer(p, k) { const id = p + k; if (AU.buf[id]) return AU.buf[id
 async function sfx(k, vol = 1, rate = 1) { if (!AU.ctx || DB.reg.sons === false) return; const b = await buffer('sons', k); if (!b) return; const s = AU.ctx.createBufferSource(), g = AU.ctx.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g); g.connect(AU.s); s.start(); }
 /* parle une suite de phrases ; toute nouvelle prise de parole coupe la précédente. Renvoie true si dite jusqu'au bout */
 const MANQUE = window.MANQUE = {};
+/* hauteur de la voix de chaque personnage, réglée par les parents */
+let VQUI = null; const HAUT = [.84, .92, 1, 1.09, 1.18], RIEN = 2; let HESSAI = null;
+const quiDit = (k) => { if (!VQUI) VQUI = voixPlus(toutesLesVoix()); return VQUI[k] ? VQUI[k][0] : 'n'; }, hautDe = (p) => { const h = HESSAI && HESSAI.p === p ? HESSAI.h : (DB.reg.haut || {})[p]; return HAUT[h === undefined ? RIEN : h] || 1; };
 function voixStop() { AU.tok++; AU.src.forEach((s) => { try { s.stop(); } catch (e) {} }); AU.src = []; AU.parle = 0; AU.qui = null; }
 async function dit(...cles) {
   voixStop(); const tok = AU.tok; AU.parle = 1; AU.derniere = cles;
@@ -144,7 +147,7 @@ async function dit(...cles) {
     const pq = PK.vx && PK.vx.ix[k] ? 'vx' : 'voix'; if (!PK[pq] || !PK[pq].ix[k]) { MANQUE[k] = 1; continue; }
     if (window.RAPIDE || !AU.ctx || DB.reg.voix === false) { await new Promise((r) => setTimeout(r, window.RAPIDE ? 5 : 700)); if (tok !== AU.tok) return false; continue; }
     const b = await buffer(pq, k); if (tok !== AU.tok) return false; if (!b) continue;
-    await new Promise((res) => { const s = AU.ctx.createBufferSource(); s.buffer = b; s.connect(AU.v); s.onended = res; AU.src.push(s); s.start(); setTimeout(res, b.duration * 1000 + 400); });
+    await new Promise((res) => { const s = AU.ctx.createBufferSource(), v = hautDe(quiDit(k)); s.buffer = b; s.playbackRate.value = v; s.connect(AU.v); s.onended = res; AU.src.push(s); s.start(); setTimeout(res, b.duration * 1000 / v + 400); });
     if (tok !== AU.tok) return false; await new Promise((r) => setTimeout(r, 90)); if (tok !== AU.tok) return false;
   }
   AU.parle = 0; AU.qui = null; return true;

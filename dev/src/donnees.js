@@ -125,6 +125,8 @@ const BONUS = { ballons: ['Les ballons', 'f_montgolfiere'], gourmandises: ['Plui
 const ORDRE_GS = [].concat(...CHAPITRES.map((c) => c.jeux));
 
 const PERSOS = { renard: ['Filou', 1.12], ecureuil: ['Noisette', 1.2], lapin: ['Pompon', 1.16], herisson: ['Piquot', 1.06], grenouille: ['Rainette', 1.14], souris: ['Mimi', 1.26], ours: ['Moka', 0.84], husky: ['Flocon', 0.95], chouette: ['Madame Hulotte', 0.93], chat: ['Kitty', 1.1] };
+/* la phrase par laquelle chacun se présente */
+const PRESENTE = { renard: 'ui.bonjour', ecureuil: 'i.cp_dizaines', lapin: 'i.marche', herisson: 'i.lettres', grenouille: 'i.syllabes', souris: 'i.ms_grave', ours: 'i.emotions', husky: 'i.rang', chouette: 'i.ps_jour', chat: 'i.ps_hello', poussin: 'h.ps.3', e: 'c.hello.jaune3' };
 const JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
 const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 const SAISONS4 = ['printemps', 'été', 'automne', 'hiver'];
