@@ -20,14 +20,19 @@ class Histoire extends Ecran {
     const tok = ++this.tok; this.gele = 0; this.coups = {}; this.lu = 0; this.muet = !voix;
     for (let i = a; i <= b; i++) {
       this.i = i; this.deb[i] = this.T; this.deb.length = i + 1; const p = this.C.l[i][0], k = cleConte(this.id, i); this.dur[i] = voix && this.durV && this.durV[i] ? this.durV[i] : this.durM[i];
-      if (window.FILM) { AU.parle = voix ? 1 : 0; AU.qui = voix ? p : null; await wait(this.dur[i]); AU.parle = 0; AU.qui = null; } else { const d0 = this.T; if (voix) await dit('@' + p, k); if (tok !== this.tok || scene !== this) return; const r = this.dur[i] - (this.T - d0); if (r > .05) await wait(r); }
+      if (window.FILM) { AU.parle = voix ? 1 : 0; AU.qui = voix ? p : null; await wait(this.dur[i]); AU.parle = 0; AU.qui = null; } else { const d0 = performance.now(); if (voix) await dit('@' + p, k); if (tok !== this.tok || scene !== this) return; const r = this.dur[i] - (performance.now() - d0) / 1000; if (r > .05) await wait(r); }
       if (tok !== this.tok || scene !== this) return; await wait(voix ? (/[?!]$/.test(this.C.l[i][1]) ? .4 : .55) : .25); if (tok !== this.tok || scene !== this) return;
     }
     this.lu = 1; if (this.finPage) this.finPage(tok);
   }
   /* où se trouve un mot : [ligne, part de la ligne déjà dite] ; '12:mot' impose la ligne de départ */
-  ou(m) { if (this.pos[m]) return this.pos[m]; let i0 = 0, mot = m; const r = /^(\d+):(.*)$/.exec(m); if (r) { i0 = +r[1]; mot = r[2]; } for (let i = i0; i < this.C.l.length; i++) { const t = this.C.l[i][1], k = mot ? t.indexOf(mot) : 0; if (k >= 0) return (this.pos[m] = [i, k / t.length]); } console.error('mot introuvable', this.id, m); return (this.pos[m] = [999, 0]); }
-  dep(m) { const [i, f] = this.ou(m); return this.deb[i] === undefined ? -1 : this.T - this.deb[i] - f * this.dur[i]; } // secondes depuis ce mot (négatif : pas encore dit)
+  ou(m) { if (this.pos[m]) return this.pos[m]; let i0 = 0, mot = m; const r = /^(\d+):(.*)$/.exec(m); if (r) { i0 = +r[1]; mot = r[2]; } for (let i = i0; i < this.C.l.length; i++) { const t = this.C.l[i][1], k = mot ? t.indexOf(mot) : 0; if (k >= 0) return (this.pos[m] = [i, k]); } console.error('mot introuvable', this.id, m); return (this.pos[m] = [999, 0]); }
+  /* les mots et leur vrai moment dans la voix : [position de chaque mot dans le texte, part du temps] */
+  tmp(i) { const o = (this.tmps = this.tmps || [])[i]; if (o) return o; const t = this.C.l[i][1], v = (TEMPS_MOTS[this.id] || [])[i], P = []; let d = 0; for (const m of t.split(' ')) { P.push(d); d += m.length + 1; } P.push(t.length); return (this.tmps[i] = v && v.length === P.length ? { P, F: v.map((x) => x / 1000) } : { P: [0, t.length], F: [0, 1] }); }
+  part(i, c) { if (this.durV && this.durV[i] && this.dur[i] === this.durV[i]) { const { P, F } = this.tmp(i); let j = 0; while (j < P.length - 2 && P[j + 1] <= c) j++; return F[j] + (F[j + 1] - F[j]) * clamp((c - P[j]) / (P[j + 1] - P[j]), 0, 1); } return c / this.C.l[i][1].length; }
+  /* lettre en train d'être dite */
+  lettre(i) { const f = (this.T - this.deb[i]) / this.dur[i], n = this.C.l[i][1].length; if (!(this.durV && this.durV[i] && this.dur[i] === this.durV[i])) return clamp(f, 0, 1) * n; const { P, F } = this.tmp(i); if (f < F[0]) return -1; let j = 0; while (j < P.length - 2 && F[j + 1] <= f) j++; return Math.min(n, P[j] + (P[j + 1] - P[j]) * clamp((f - F[j]) / Math.max(.001, F[j + 1] - F[j]), 0, .99)); }
+  dep(m) { const [i, f] = this.ou(m); return this.deb[i] === undefined ? -1 : this.T - this.deb[i] - (f ? this.part(i, f) : 0) * this.dur[i]; } // secondes depuis ce mot (négatif : pas encore dit)
   q(m, d = 1, e = 'inout', plus = 0) { return ease[e](clamp((this.dep(m) - plus) / d, 0, 1)); }
   un(m, fn) { if (!this.photo && !this.coups[m] && this.dep(m) >= 0) { this.coups[m] = 1; if (this.dep(m) < .5) fn(); } } // une seule fois, au moment du mot
   son(m, k, v = .6, r = 1) { this.un(m, () => sfx(k, v, r)); }
@@ -40,7 +45,7 @@ class Histoire extends Ecran {
   cale(a) { this.i = a; this.deb = []; for (let i = 0; i < a; i++) { this.deb[i] = this.T - 9000 + i; this.dur[i] = this.dur[i] || 1; } this.deb[a] = this.T; this.av = undefined; this.c = this.planche(); this.t0 = this.dep(this.P[this.c].de) > 50 ? this.T - 40 : this.T; this.foc = null; this.fx = []; }
   planche() { let c = 0; this.P.forEach((p, j) => { if (j && this.dep(p.de) >= -.3) c = j; }); return c; }
   maj(dt) {
-    if (this.pause) return; this.T += dt; if (this.gele) this.deb[this.i] = this.T; const c = this.planche(); if (c !== this.c) { this.av = this.c; this.tav = this.t0; this.c = c; this.t0 = this.tc = this.T; this.foc2 = this.foc; this.foc = null; }
+    if (this.pause) return; this.T += dt; if (this.gele) this.deb[this.i] = this.T; else if (!window.FILM && !this.muet && AU.parle && AU.lit && AU.src.includes(AU.lit.s) && this.i >= 0 && AU.lit.k === cleConte(this.id, this.i)) { /* l'horloge suit le son réellement entendu, même si l'image saccade */ const c = AU.ctx, l = Math.min(.35, c.outputLatency || c.baseLatency || 0); this.deb[this.i] = this.T - Math.max(0, c.currentTime - AU.lit.t0 - l); } const c = this.planche(); if (c !== this.c) { this.av = this.c; this.tav = this.t0; this.c = c; this.t0 = this.tc = this.T; this.foc2 = this.foc; this.foc = null; }
     for (const p of this.fx) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.g || 0) * dt; } this.fx = this.fx.filter((p) => p.t < p.d); const f = this.cible(this.c); this.foc = this.foc === null ? f : this.foc + (f - this.foc) * Math.min(1, dt * 1.5); if ((this.mn = (this.mn || 0) + dt) > 6) { this.mn = 0; this.menage(); }
   }
   /* où regarder quand l'image est étroite : p.foc = nombre, ou liste [mot, position] */
@@ -92,7 +97,7 @@ class Livre extends Histoire {
   larg(g, p, t) { g.font = `600 ${t * .7}px Titre`; return g.measureText(this.nom(p)).width + t * .8; }
   nom(p) { return PERSOS[p] ? PERSOS[p][0] : 'Piou'; }
   pageTexte(g, n, d, vivant) {
-    const { pw: w, ph: h } = this.g, X = this.texte(g, n), t = X.t, kar = vivant && optL('mots') && !this.muet && !this.gele && !this.lu, f = kar && this.i >= 0 ? (this.T - this.deb[this.i]) / this.dur[this.i] * this.C.l[this.i][1].length : 0;
+    const { pw: w, ph: h } = this.g, X = this.texte(g, n), t = X.t, kar = vivant && optL('mots') && !this.muet && !this.gele && !this.lu, f = kar && this.i >= 0 ? this.lettre(this.i) : 0;
     g.save(); g.translate(X.mx, X.y0); if (vivant && this.pres) { const q = X.M.filter((o) => o.i === this.pres.i), y1 = Math.min(...q.map((o) => o.y)) - t * .72, y2 = Math.max(...q.map((o) => o.y)) + t * .66; g.fillStyle = `rgba(246,201,69,${.28 * (1 - clamp((this.T - this.pres.t) / 1.6, 0, 1))})`; rr(g, -14, y1, w - X.mx * 2 + 28, y2 - y1, 12); g.fill(); }
     for (const o of X.M) { if (o.nom) { const l = this.larg(g, o.nom, t); g.globalAlpha = !kar || o.i <= this.i ? 1 : .6; g.fillStyle = sombre(ESP[o.nom].echarpe, .08); rr(g, o.x, o.y - t * .5, l, t * 1, t * .5); g.fill(); txt(g, this.nom(o.nom), o.x + l / 2, o.y + 1, t * .7, '#FFFDF7'); g.globalAlpha = 1; continue; }
       let c = ENCRE; if (kar) { const fait = o.i < this.i || (o.i === this.i && o.k + o.m.length < f), ici = o.i === this.i && o.k <= f && !fait; if (ici) { g.fillStyle = 'rgba(246,201,69,.5)'; rr(g, o.x - 4, o.y - t * .6, o.l + 8, t * 1.2, 9); g.fill(); } c = ici || fait ? ENCRE : '#A08B78'; } txt(g, o.m, o.x, o.y, t, c, { f: 'Script', al: 'left' }); } g.restore();
@@ -157,7 +162,7 @@ class Livre extends Histoire {
   fondTable() { return this.tab && this.tab.vw === W ? this.tab : (this.tab = layer(W, H, fondBois)); }
   /* plein écran : la phrase en cours, sous l'image */
   sousTitre(g) {
-    const i = this.i; if (i < 0 || this.gele || this.lu) return; const [p, t] = this.C.l[i], f = clamp((this.T - this.deb[i]) / this.dur[i], 0, 1) * t.length; if (!this.phr || this.phr.i !== i) { const P = []; let d = 0; for (const s of t.match(/[^.!?…]+(?:[.!?…]+|$)\s*/g) || [t]) { if (P.length && P[P.length - 1].s.length + s.length < 74) P[P.length - 1].s += s; else P.push({ d, s }); d += s.length; } this.phr = { i, P }; }
+    const i = this.i; if (i < 0 || this.gele || this.lu) return; const [p, t] = this.C.l[i], f = this.lettre(i); if (!this.phr || this.phr.i !== i) { const P = []; let d = 0; for (const s of t.match(/[^.!?…]+(?:[.!?…]+|$)\s*/g) || [t]) { if (P.length && P[P.length - 1].s.length + s.length < 74) P[P.length - 1].s += s; else P.push({ d, s }); d += s.length; } this.phr = { i, P }; }
     const c = this.phr.P.filter((x) => x.d <= f + .5).pop() || this.phr.P[0], T = 27, L = lignes(g, c.s.trim(), W - SL - SRI - 130, T), h = L.length * 34 + 20; g.font = `400 ${T}px Script`; const lg = Math.max(...L.map((s) => g.measureText(s).width)) + 56, y0 = H - 12 - h; g.fillStyle = 'rgba(255,250,238,.9)'; rr(g, W / 2 - lg / 2, y0, lg, h, 24); g.fill();
     if (p !== 'n') { g.font = '600 20px Titre'; const n = this.nom(p), w = g.measureText(n).width + 26; g.fillStyle = ESP[p].echarpe; rr(g, W / 2 - lg / 2 + 18, y0 - 19, w, 28, 14); g.fill(); txt(g, n, W / 2 - lg / 2 + 18 + w / 2, y0 - 4, 20, '#FFFDF7'); }
     const kar = optL('mots'); let k = c.d; L.forEach((s, j) => { g.font = `400 ${T}px Script`; let x = W / 2 - g.measureText(s).width / 2; const e = g.measureText(' ').width; for (const m of s.split(' ')) { const l = g.measureText(m).width; txt(g, m, x + l / 2, y0 + 27 + j * 34, T, !kar || k <= f ? ENCRE : '#A8917F', { f: 'Script' }); g.font = `400 ${T}px Script`; x += l + e; k += m.length + 1; } });

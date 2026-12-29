@@ -3,7 +3,7 @@
 const CLASSES = {}, chapDe = (id) => (enMus(id) ? MCH : null) || CHAPITRES.find((c) => c.jeux.includes(id) || c.bonus === id) || [].concat(...Object.values(CLS).map((c) => c.chap)).find((c) => c.jeux.includes(id) || c.bonus === id);
 class Jeu extends Sc {
   constructor(id, histoire) {
-    super(); this.id = id; this.hist = histoire; this.J = JEUX[id] || [BONUS[id][0], 'mo', 0, 'chouette']; this.ch = chapDe(id) || CHAPITRES[0]; this.bi = this.ch.id; this.hote = this.J[3]; this.N = 5; this.i = -1; this.err = 0; this.errT = 0; this.niv = (prof() && prof().niv[id]) || 1; this.rea = 0; this.hx = SL + 86; this.hs = .92; this.cam = Math.max(0, ORDRE_JEUX.indexOf(id)) * 340; this.cons = []; this.cible = null;
+    super(); this.id = id; this.hist = histoire; this.J = JEUX[id] || [BONUS[id][0], 'mo', 0, 'chouette']; this.ch = chapDe(id) || CHAPITRES[0]; this.bi = this.ch.id; this.hote = this.J[3]; this.N = 5; this.i = -1; this.err = 0; this.errT = 0; this.nmax = enMus(id) ? 5 : 3; this.niv = Math.min(this.nmax, (prof() && prof().niv[id]) || (enMus(id) && ['gs', 'cp'].includes(CLA.id) ? 2 : 1)); this.rea = 0; this.hx = SL + 86; this.hs = .92; this.cam = Math.max(0, ORDRE_JEUX.indexOf(id)) * 340; this.cons = []; this.cible = null;
     this.bouton({ x: SL + 34, y: 48, r: 34, c: PAL.orange, ic: 'home', toujours: 1, tap: () => go(() => (this.hist ? new Carte() : chezLui(this.id))) }); this.oreille = this.bouton({ x: W - SRI - 34, y: 48, r: 34, c: PAL.bleu, ic: 'oreille', toujours: 1, tap: () => this.redis() });
   }
   get X0() { return SL + 176; } get X1() { return W - SRI - 24; } get cx() { return (this.X0 + this.X1) / 2; }
@@ -19,7 +19,8 @@ class Jeu extends Sc {
   petit(x, y) { this.seul(); burst(x, y, 8, { v: 220 }); sfx('gomme', .6); }
   ko(o, ...dire) { this.err++; this.errT++; if (o) o.sh = 1; this.rea = -1; sfx('ko', .8); dit(...(dire.length ? dire : ['ko.' + rint(0, 4)])); this.aide = this.errT >= 2; }
   async fin() {
-    this.busy = true; const p = prof(), d = p.fait[this.id] = (p.fait[this.id] || 0) + 1; if (this.err <= 2) p.niv[this.id] = Math.min(3, this.niv + 1); else if (this.err > 7) p.niv[this.id] = Math.max(1, this.niv - 1);
+    this.busy = true; const p = prof(), d = p.fait[this.id] = (p.fait[this.id] || 0) + 1; const mu = this.nmax > 3, facile = this.err <= (mu ? 1 : 2); /* réussi facilement : on monte d'un niveau */
+    p.niv[this.id] = facile ? Math.min(this.nmax, this.niv + 1) : this.err > (mu ? 5 : 7) ? Math.max(1, this.niv - 1) : this.niv; this.monte = p.niv[this.id] > this.niv ? p.niv[this.id] : 0;
     const e = p.err[this.id] = p.err[this.id] || []; e.push(this.err); if (e.length > 6) e.shift(); const avance = this.hist && ORDRE_JEUX[pc().pas] === this.id; if (avance) pc().pas++; const gm = nouvelleGommette(p); save(); go(() => new Victoire(this, avance, gm), true);
   }
   update(dt) { this.tick(dt); this.amb && (this.rea = lerp(this.rea, 0, dt * 1.1)); if (!this.busy && !AU.parle) { this.inact += dt; if (this.inact > 11) { this.aide = this.cible && this.dejaDit; this.dejaDit = 1; this.redis(); } } if (this.maj) this.maj(dt); }

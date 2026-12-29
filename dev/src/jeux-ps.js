@@ -32,7 +32,9 @@ class Ranger extends Jeu { // suiteO(i) -> { els: [...dans le bon ordre], dr(g, 
 }
 const im1 = (k, t = .74) => (g, v, w, h) => dimg(g, k || v, 0, 0, Math.min(w, h) * t);
 const autres = (l, x, n) => shuffle(l.filter((k) => k !== x)).slice(0, n);
-const pioche = (l, n) => { let o = []; while (o.length < n) { const s = shuffle(l); if (o.length && s[0] === o[o.length - 1]) s.push(s.shift()); o = o.concat(s); } return o.slice(0, n); };
+/* vrai hasard : la même réponse peut revenir 2 fois de suite (3 au plus), impossible de deviner la suivante ; chaque réponse sort au moins une fois */
+const tire = (l, n) => { for (let e = 0; e < 60; e++) { const o = []; while (o.length < n) { const k = pick(l), d = o.length; if (d >= 2 && o[d - 1] === k && o[d - 2] === k && (l.length > 2 || (d >= 3 && o[d - 3] === k))) continue; o.push(k); } if (n < l.length || (l.every((k) => o.includes(k)) && !o.every((k, i) => i < l.length || k === o[i - l.length]))) return o; } return shuffle(l.concat(l, l, l)).slice(0, n); };
+const pioche = (l, n) => { if (l.length === 2 && n > 3) return tire(l, n); let o = []; while (o.length < n) { const s = shuffle(l); if (o.length && s[0] === o[o.length - 1]) s.push(s.shift()); o = o.concat(s); } return o.slice(0, n); };
 function panneau(g, x, y, w, h, c = 'rgba(255,248,233,.92)') { ombre(g, () => rr(g, x - w / 2, y - h / 2, w, h, 34), .16, 7); g.fillStyle = c; rr(g, x - w / 2, y - h / 2, w, h, 34); g.fill(); }
 function ombreIm(g, id, s, c) { const m = img(id); if (m) g.drawImage(lisere(id, m, c), -s * .6, -s * .6, s * 1.2, s * 1.2); }
 
