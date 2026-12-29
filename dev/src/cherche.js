@@ -40,7 +40,9 @@ BCL.cherche = class extends Jeu {
     this.sol = auChaud(id, () => this.paysage(id, lg, i)); this.place(S, ciel.concat(range(0, Math.max(0, nc - ciel.length - 1)).map(() => pick(ciel.filter((k) => !mult[k])) || 'f_montgolfiere')), T, n, L, lg);
     this.boutons(); this.cible = () => { const o = this.reste()[0]; return o && this.vu(o) ? this.ec(o) : null; }; this.consigne(); if (lg > W) { this.cam2 = this.camT = Math.min(160, lg - W); this.camT = 0; }
   }
-  consigne() { const r = this.Q.filter((q) => q.t < q.n).slice(0, 4); this.cons = this.mode === 'image' ? [...(this.i || this.dej ? [] : ['c.pareil', .2]), ...r.flatMap((q) => ['l.' + q.k, .12])] : this.mode === 'mot' ? ['c.lis'].filter(aVoix) : ['c.pareil']; this.dej = 1; }
+  /* la narratrice cite tous les objets qui restent, et la carte de chacun grossit quand elle le nomme (jamais les ombres ni les mots à lire) */
+  consigne() { this.cons = this.mode === 'mot' ? [] : ['c.pareil']; }
+  async rejoue() { const r = this.Q.filter((q) => q.t < q.n && q.m === 'image'), t = this.cite = (this.cite || 0) + 1, ici = () => scene === this && t === this.cite && !this.busy; if (!r.length || !this.dej) { this.dej = 1; if (!(await dit(...this.cons)) && this.cons.length) return; } for (const q of r) { if (!ici()) return; if (q.t >= q.n) continue; q.p = 1; if (!(await dit('l.' + q.k))) return; } }
   reste() { return this.obj.filter((o) => { const q = this.Q.find((x) => x.k === o.k); return !o.pris && q && q.t < q.n; }); }
   /* du paysage à l'écran, avec le zoom */
   ec(o) { return { x: o.x * this.z, y: o.y * this.z - this.cy }; }
