@@ -1,5 +1,5 @@
 'use strict';
-window.VERS_PK={"voix": "f72e3321", "sons": "6f729117", "images": "cd60c285", "musique": "584a03ac", "voix-a": "3dd78f53", "voix-b": "92de263c", "voix-e": "1733bddb", "couv": "c2dfc8c3", "contes": "242e5f50", "mus": "c000888c"};const APP_VER='v25';
+window.VERS_PK={"voix": "f72e3321", "sons": "6f729117", "images": "cd60c285", "musique": "584a03ac", "voix-a": "3dd78f53", "voix-b": "92de263c", "voix-e": "1733bddb", "couv": "c2dfc8c3", "contes": "242e5f50", "mus": "c000888c"};const APP_VER='v26';
 /* ===== Moteur : écran, boucle, toucher, animations, son, sauvegarde ===== */
 const $ = (s, r) => (r || document).querySelector(s);
 const TAU = Math.PI * 2, clamp = (v, a, b) => (v < a ? a : v > b ? b : v), lerp = (a, b, t) => a + (b - a) * t;
@@ -92,9 +92,12 @@ function mesure(raw) { if (raw > .25 || bascule) return; mes.n++; mes.s += raw; 
 function pos(e) { const r = ROT ? [e.clientY, VW - e.clientX] : [e.clientX, e.clientY], k = H / (ROT ? VW : VH); return [r[0] * k, r[1] * k]; }
 function brancheToucher() {
   let id = null;
-  cv.addEventListener('pointerdown', (e) => { e.preventDefault(); audioOn(); const [x, y] = pos(e); if (id !== null && ptr.on) { if (scene && scene.multi && !bascule) scene.down(x, y); return; } id = e.pointerId; ptr = { x, y, on: true }; if (scene && !bascule && scene.down) scene.down(x, y); });
-  window.addEventListener('pointermove', (e) => { if (e.pointerId !== id) return; const [x, y] = pos(e); ptr.x = x; ptr.y = y; if (scene && !bascule && scene.move) scene.move(x, y); });
-  const up = (e) => { if (e.pointerId !== id) return; id = null; ptr.on = false; if (scene && scene.up) scene.up(ptr.x, ptr.y); };
+  /* deux doigts : seulement pour les scènes qui savent zoomer (scene.pince) */
+  const DG = new Map(), deux = () => [...DG.values()].slice(0, 2);
+  cv.addEventListener('wheel', (e) => { if (!scene || !scene.roue || bascule) return; e.preventDefault(); const [x, y] = pos(e); scene.roue(x, y, e.deltaY); }, { passive: false });
+  cv.addEventListener('pointerdown', (e) => { e.preventDefault(); audioOn(); const [x, y] = pos(e); if (e.isPrimary) DG.clear(); DG.set(e.pointerId, [x, y]); if (scene && scene.pince && !bascule && DG.size > 1) { if (DG.size === 2) scene.pince(...deux(), 1); return; } if (id !== null && ptr.on) { if (scene && scene.multi && !bascule) scene.down(x, y); return; } id = e.pointerId; ptr = { x, y, on: true }; if (scene && !bascule && scene.down) scene.down(x, y); });
+  window.addEventListener('pointermove', (e) => { if (DG.has(e.pointerId)) { DG.set(e.pointerId, pos(e)); if (scene && scene.pince && !bascule && DG.size > 1) { scene.pince(...deux(), 0); return; } } if (e.pointerId !== id) return; const [x, y] = pos(e); ptr.x = x; ptr.y = y; if (scene && !bascule && scene.move) scene.move(x, y); });
+  const up = (e) => { const n = DG.size; DG.delete(e.pointerId); if (n > 1 && DG.size && scene && scene.pince) { if (DG.size > 1) scene.pince(...deux(), 1); else { const [k, q] = [...DG][0]; id = k; ptr = { x: q[0], y: q[1], on: true }; scene.pinceFin(...q); } return; } if (e.pointerId !== id) return; id = null; ptr.on = false; if (scene && scene.up) scene.up(ptr.x, ptr.y); };
   window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   document.addEventListener('contextmenu', (e) => e.preventDefault()); document.addEventListener('gesturestart', (e) => e.preventDefault());
 }
@@ -2252,7 +2255,7 @@ BCL.cherche = class extends Jeu {
   async tour(i) {
     const n = this.niv, id = this.lieux[i], L = LIEUX[id], nuit = id === 'nuit'; if (i) { this.bi = id; this.dec = decor(id); this.amb = new Ambiance(id, .4); } this.lieu = id;
     const lg = this.larg = Math.round(W * [1, 1, 1, 1, 1.5, 1.6, 1.8, 2][n - 1]), nb = Math.round([9, 14, 20, 28, 38, 44, 50, 56][n - 1] * clamp(W / 1200, .8, 1.25)), T = [130, 116, 104, 96, 94, 92, 90, 88][n - 1];
-    this.cam2 = this.camT = 0; this.vit = 0; this.fin1 = 0; this.fini2 = 0; this.hz = 296; this.mode = n === 7 ? 'ombre' : n === 8 ? (CLA.id === 'cp' ? 'mot' : 'ombre') : 'image';
+    this.cam2 = this.camT = this.cy = this.cyT = 0; this.z = this.zT = 1; this.dg = this.pc0 = null; this.vit = this.viy = 0; this.fin1 = 0; this.fini2 = 0; this.hz = 296; this.mode = n === 7 ? 'ombre' : n === 8 ? (CLA.id === 'cp' ? 'mot' : 'ombre') : 'image';
     /* ce qu'on place : les objets du lieu, quelques-uns dans le ciel, des surprises de saison, puis des objets venus d'ailleurs */
     const nc = Math.max(2, Math.round(nb * .2)), sol = shuffle(L.sol.split(' ')), ciel = shuffle(nuit ? CIEL_N : CIEL_J).filter((k) => !L.sol.split(' ').includes(k)).slice(0, Math.min(6, nc));
     const sais = shuffle((FETE ? FETE.sol.concat(FETE.gom || []) : []).concat(DE_SAISON[SAISON] || []).filter((k, j, a) => a.indexOf(k) === j && !IMG[k] && bout('images', k))).slice(0, n === 1 ? 1 : n < 4 ? 2 : 4);
@@ -2262,11 +2265,21 @@ BCL.cherche = class extends Jeu {
     const mot = this.mode === 'mot', nq = mot ? 6 : [3, 4, 5, 6, 6, 5, 6, 7][n - 1], bonK = (k) => aVoix('l.' + k) && (!mot || IMG[k][1].length < 8), cc = shuffle(ciel.filter(bonK)).slice(0, n > 1 ? 1 : 0), cs = shuffle(dans.filter(bonK)).slice(0, nq - cc.length), Q = shuffle(cs.concat(cc)), mult = {}; Q.forEach((k) => (mult[k] = 1)); if (n === 6 || n === 8) cs.slice(0, n === 6 ? 3 : 2).forEach((k, j) => (mult[k] = 2 + (j + i) % 3));
     let S = dans.slice(); for (const k in mult) for (let q = 1; q < mult[k]; q++) S.push(k); const rab = dans.filter((k) => !mult[k]); while (S.length < ns && rab.length) S.push(pick(rab)); S = S.concat(sais); this.Q = Q.map((k) => ({ k, n: mult[k], t: 0, p: 0 }));
     this.sol = auChaud(id, () => this.paysage(id, lg, i)); this.place(S, ciel.concat(range(0, Math.max(0, nc - ciel.length - 1)).map(() => pick(ciel.filter((k) => !mult[k])) || 'f_montgolfiere')), T, n, L, lg);
-    this.boutons(); this.cible = () => { const o = this.reste()[0]; return o && this.vu(o) ? { x: o.x, y: o.y } : null; }; this.consigne(); if (lg > W) { this.cam2 = this.camT = Math.min(160, lg - W); this.camT = 0; }
+    this.boutons(); this.cible = () => { const o = this.reste()[0]; return o && this.vu(o) ? this.ec(o) : null; }; this.consigne(); if (lg > W) { this.cam2 = this.camT = Math.min(160, lg - W); this.camT = 0; }
   }
   consigne() { const r = this.Q.filter((q) => q.t < q.n).slice(0, 4); this.cons = this.mode === 'image' ? [...(this.i || this.dej ? [] : ['c.pareil', .2]), ...r.flatMap((q) => ['l.' + q.k, .12])] : this.mode === 'mot' ? ['c.lis'].filter(aVoix) : ['c.pareil']; this.dej = 1; }
   reste() { return this.obj.filter((o) => { const q = this.Q.find((x) => x.k === o.k); return !o.pris && q && q.t < q.n; }); }
-  vu(o) { return o.x > 60 && o.x < W - 60; }
+  /* du paysage à l'écran, avec le zoom */
+  ec(o) { return { x: o.x * this.z, y: o.y * this.z - this.cy }; }
+  vu(o) { const e = this.ec(o); return e.x > 60 && e.x < W - 60 && e.y > 90 && e.y < H - 126; }
+  borne() { this.zT = clamp(this.zT, 1, 3); this.camT = clamp(this.camT, 0, this.larg - W / this.zT); this.cyT = clamp(this.cyT, 0, H * (this.zT - 1)); }
+  pose() { this.borne(); this.z = this.zT; this.cam2 = this.camT; this.cy = this.cyT; for (const o of this.obj) o.x = o.wx - this.cam2; this.et.x = this.et.wx - this.cam2; }
+  /* zoome en gardant sous le doigt le même coin du paysage */
+  zoom(z, x, y) { const X = this.camT + x / this.zT, Y = (y + this.cyT) / this.zT; this.zT = clamp(z, 1, 3); this.camT = X - x / this.zT; this.cyT = Y * this.zT - y; this.borne(); }
+  centre(o) { this.camT = o.wx - W / 2 / this.zT; this.cyT = o.y * this.zT - H * .42; this.borne(); }
+  pince(a, b, debut) { if (!this.obj || this.busy) return; const d = Math.max(30, Math.hypot(a[0] - b[0], a[1] - b[1])), x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2; this.inact = 0; this.vit = this.viy = 0; this.dg = null; if (debut || !this.pc0) { this.zT = this.z; this.camT = this.cam2; this.cyT = this.cy; this.pc0 = { d, z: this.z, X: this.cam2 + x / this.z, Y: (y + this.cy) / this.z }; return; } const p = this.pc0; this.zT = clamp(p.z * d / p.d, 1, 3); this.camT = p.X - x / this.zT; this.cyT = p.Y * this.zT - y; this.pose(); }
+  pinceFin(x, y) { this.pc0 = null; if (this.obj && !this.busy) this.dg = { x, y, c: this.cam2, cy: this.cy, m: 99 }; }
+  roue(x, y, d) { if (!this.obj || this.busy) return; this.vit = this.viy = 0; this.zoom(this.zT * (d < 0 ? 1.18 : 1 / 1.18), x, y); }
   /* le sol : une grande prairie (du sable, des nuages…) peinte une fois pour toutes */
   paysage(id, w, i) { const B = this.dec.B, r = RNG(id.length * 31 + i * 7 + 5), hz = this.hz, c = id === 'plage' ? '#F2DDAE' : id === 'nuages' ? '#F8F3FF' : id === 'nuit' ? (neige() ? '#A3B8DA' : '#5F8C82') : solC(B.pres), f = relief(w, 13, r); this.fh = f; return layer(w, H, (g) => { colline(g, w, H, hz, f, clair(c, .22), id === 'nuages' ? '#E6DDF6' : sombre(c, .06)); touches(g, w, hz, f, 420, c, 260, r);
     g.lineCap = 'round'; for (let q = 0; q < 3; q++) { const y = hz + 70 + q * 92; g.strokeStyle = alpha(clair(id === 'plage' ? c : neige() ? '#DCE6F2' : B.ch || c, .35), .5); g.lineWidth = 16 + q * 9; g.beginPath(); for (let x = -20; x <= w + 20; x += 20) g[x < 0 ? 'moveTo' : 'lineTo'](x, y + Math.sin(x * .006 + q * 2 + i) * 22); g.stroke(); }
@@ -2285,28 +2298,30 @@ BCL.cherche = class extends Jeu {
     const q = pick(P.filter((z) => !z.v)) || pick(P); this.et = { x: q.x, wx: q.x, y: q.y - q.s * .82, s: 40, pris: 0 };
     this.liste = [...D.map((d) => ({ y: d.y - 400, d })), ...P.map((d) => ({ y: d.y, d })), { y: q.y - 9, et: 1 }, ...O.map((o) => ({ y: o.ciel ? -900 : o.yp, o }))].sort((a, b) => a.y - b.y);
   }
-  boutons() { this.vide(); this.loupe = this.bouton({ tmp: 1, x: W - SRI - 50, y: H - 58, r: 38, c: '#8FCF9A', dr: (g, b) => { galet(g, 0, 0, b.r, b.c, b); loupeD(g, .62); }, tap: () => this.indice() }); if (this.larg > W) this.fls = [-1, 1].map((d) => this.bouton({ tmp: 1, x: d < 0 ? SL + 40 : W - SRI - 40, y: 440, r: 34, c: PAL.orange, ic: d < 0 ? 'retour' : 'fl', up: (o) => { const v = d < 0 ? this.camT > 4 : this.camT < this.larg - W - 4; o.a = lerp(o.a, v ? 1 : 0, .2); o.off = !v; }, tap: () => { this.vit = 0; this.camT = clamp(this.camT + d * W * .55, 0, this.larg - W); } })); }
-  indice() { const o = this.reste()[0]; if (!o || this.busy) return; this.err++; this.mont = { o, t: 2.6 }; if (!this.vu(o)) this.camT = clamp(o.wx - W / 2, 0, this.larg - W); sfx('luciole', .7); }
+  boutons() { this.vide(); this.loupe = this.bouton({ tmp: 1, x: W - SRI - 50, y: H - 58, r: 38, c: '#8FCF9A', dr: (g, b) => { galet(g, 0, 0, b.r, b.c, b); loupeD(g, .62); }, tap: () => this.indice() }); this.bouton({ tmp: 1, x: SL + 50, y: H - 58, r: 38, c: PAL.bleu, dr: (g, b) => { galet(g, 0, 0, b.r, b.c, b); if (this.zT > 2.4) { g.strokeStyle = '#FFFDF7'; g.lineCap = 'round'; g.lineWidth = 9; g.beginPath(); g.moveTo(-14, 0); g.lineTo(14, 0); g.stroke(); } else icone(g, 'plus', 0, 0, 36); }, tap: () => { if (this.busy) return; this.vit = this.viy = 0; this.zoom(this.zT > 2.4 ? 1 : this.zT < 1.6 ? 1.75 : 2.6, W / 2, H * .55); } }); this.fls = [-1, 1].map((d) => this.bouton({ tmp: 1, x: d < 0 ? SL + 40 : W - SRI - 40, y: 440, r: 34, c: PAL.orange, ic: d < 0 ? 'retour' : 'fl', a: 0, off: 1, up: (o) => { const v = d < 0 ? this.camT > 4 : this.camT < this.larg - W / this.zT - 4; o.a = lerp(o.a, v ? 1 : 0, .2); o.off = !v; }, tap: () => { this.vit = this.viy = 0; this.camT += d * W * .55 / this.zT; this.borne(); } })); }
+  indice() { const o = this.reste()[0]; if (!o || this.busy) return; this.err++; this.mont = { o, t: 2.6 }; if (!this.vu(o)) this.centre(o); sfx('luciole', .7); }
   /* bandeau du bas */
-  carteX(j) { const n = this.Q.length, d = SL + 24, f = W - SRI - 190, e = Math.min(this.mode === 'mot' ? 178 : 104, (f - d) / n), x = (d + f) / 2; return [x + (j - (n - 1) / 2) * e, H - 58, e - 10]; }
-  down(x, y) { const b = this.touche(x, y); this.dg = null; if (b && b.btn) return super.down(x, y); this.inact = 0; this.aide = 0; if (this.busy) return; if (y > H - 112) { const j = this.Q.findIndex((_, i) => Math.abs(this.carteX(i)[0] - x) < this.carteX(i)[2] / 2 + 4); if (j >= 0) { this.Q[j].p = 1; sfx('clic', .5); dit('l.' + this.Q[j].k); } return; } this.vit = 0; this.dg = { x, y, c: this.cam2, m: 0, t: TT }; }
-  move(x, y) { const d = this.dg; if (!d) return; d.m = Math.max(d.m, Math.hypot(x - d.x, y - d.y)); if (this.larg > W && d.m > 16) { const c = clamp(d.c - (x - d.x), 0, this.larg - W); this.vit = clamp((c - this.cam2) * 30, -1800, 1800); this.cam2 = this.camT = c; } }
-  up(x, y) { const d = this.dg; this.dg = null; if (!d || this.busy || (d.m > 26 || (this.larg > W && d.m > 16))) return; this.vit = 0; this.touchePays(d.x, d.y); }
-  touchePays(x, y) {
-    const e = this.et; if (!e.pris && Math.hypot(e.x - x, e.y - y) < 36) { e.pris = 1; sfx('luciole'); burst(x, y, 26, { cols: ['#FFE27A', '#F6C945', '#FFFBE0'], k: 'etoile' }); dit('l.etoile'); return; }
-    let b = null, bd = 1e9; for (const o of this.obj) { if (o.pris) continue; const q = this.Q.find((z) => z.k === o.k && z.t < z.n), d = Math.hypot(o.x - x, o.y - y), r = Math.max(40, o.s * .5) + (q ? 8 : 0); if (d < r && d - (q ? 14 : 0) < bd) { bd = d - (q ? 14 : 0); b = o; } } if (!b) return; const q = this.Q.find((z) => z.k === b.k && z.t < z.n);
+  carteX(j) { const n = this.Q.length, d = SL + 106, f = W - SRI - 186, e = Math.min(this.mode === 'mot' ? 178 : 104, (f - d) / n), x = (d + f) / 2; return [x + (j - (n - 1) / 2) * e, H - 58, e - 10]; }
+  down(x, y) { const b = this.touche(x, y); this.dg = null; if (b && b.btn) return super.down(x, y); this.inact = 0; this.aide = 0; if (this.busy) return; if (y > H - 112) { const j = this.Q.findIndex((_, i) => Math.abs(this.carteX(i)[0] - x) < this.carteX(i)[2] / 2 + 4); if (j >= 0) { this.Q[j].p = 1; sfx('clic', .5); dit('l.' + this.Q[j].k); } return; } this.vit = this.viy = 0; this.camT = this.cam2; this.cyT = this.cy; this.zT = this.z; this.dg = { x, y, c: this.cam2, cy: this.cy, m: 0 }; }
+  move(x, y) { const d = this.dg; if (!d) return; d.m = Math.max(d.m, Math.hypot(x - d.x, y - d.y)); if (this.glisse && d.m > 16) { const a = this.cam2, b = this.cy; this.camT = d.c - (x - d.x) / this.z; this.cyT = d.cy - (y - d.y); this.pose(); this.vit = clamp((this.cam2 - a) * 30, -1800, 1800); this.viy = clamp((this.cy - b) * 30, -1800, 1800); } }
+  get glisse() { return this.larg > W || this.z > 1.02; }
+  up(x, y) { const d = this.dg; this.dg = null; if (!d || this.busy || (d.m > 26 || (this.glisse && d.m > 16))) return; this.vit = this.viy = 0; this.touchePays(d.x, d.y); }
+  touchePays(ex, ey) {
+    const z = this.z, x = ex / z, y = (ey + this.cy) / z, e = this.et; if (!e.pris && Math.hypot(e.x - x, e.y - y) < Math.max(24, 36 / z)) { e.pris = 1; sfx('luciole'); burst(ex, ey, 26, { cols: ['#FFE27A', '#F6C945', '#FFFBE0'], k: 'etoile' }); dit('l.etoile'); return; }
+    let b = null, bd = 1e9; for (const o of this.obj) { if (o.pris) continue; const q = this.Q.find((z) => z.k === o.k && z.t < z.n), d = Math.hypot(o.x - x, o.y - y), r = Math.max(40 / z, o.s * .5) + (q ? 8 / z : 0); if (d < r && d - (q ? 14 : 0) < bd) { bd = d - (q ? 14 : 0); b = o; } } if (!b) return; const q = this.Q.find((z) => z.k === b.k && z.t < z.n);
     if (!q) { b.sh = 1; this.err += .25; sfx('gomme', .35); if (aVoix('l.' + b.k)) dit('l.' + b.k); return; }
-    b.pris = 1; this.mont = null; this.seul(); this.inact = 0; const j = this.Q.indexOf(q), [cx, cy] = this.carteX(j); this.petit(b.x, b.y); b.vol = { x: b.x, y: b.y, s: b.s }; b.arr = { u: 0 }; q.t++; const fini = this.Q.every((z) => z.t >= z.n); if (fini) this.busy = true;
-    tw(b.arr, { u: 1 }, .75, 'inout').then(() => { b.arr = null; q.p = 1; sfx('ok2', .5); }); b.but = [cx, cy]; this.consigne(); if (fini) { this.busy = false; this.ok(b.x, b.y, 'l.' + b.k); } else dit(...(q.n > 1 && q.t < q.n ? ['n.' + q.t] : ['l.' + b.k]));
+    b.pris = 1; this.mont = null; this.seul(); this.inact = 0; const j = this.Q.indexOf(q), [cx, cy] = this.carteX(j); const be = this.ec(b); this.petit(be.x, be.y); b.vol = { x: be.x, y: be.y, s: b.s * z }; b.arr = { u: 0 }; q.t++; const fini = this.Q.every((z) => z.t >= z.n); if (fini) this.busy = true;
+    tw(b.arr, { u: 1 }, .75, 'inout').then(() => { b.arr = null; q.p = 1; sfx('ok2', .5); }); b.but = [cx, cy]; this.consigne(); if (fini) { this.busy = false; this.ok(be.x, be.y, 'l.' + b.k); } else dit(...(q.n > 1 && q.t < q.n ? ['n.' + q.t] : ['l.' + b.k]));
   }
-  maj(dt) { if (!this.obj) return; if (this.vit && !this.dg) { this.camT = this.cam2 = clamp(this.cam2 + this.vit * dt, 0, this.larg - W); this.vit *= 1 - Math.min(1, dt * 3.6); if (Math.abs(this.vit) < 8) this.vit = 0; } else if (!this.dg) this.cam2 = lerp(this.cam2, this.camT, Math.min(1, dt * 5)); for (const o of this.obj) { o.x = o.wx - this.cam2; if (o.ciel) o.y = o.y0 + Math.sin(TT * 1.1 + o.ph) * 7; if (o.sh > 0) o.sh = Math.max(0, o.sh - dt * 2.2); } this.et.x = this.et.wx - this.cam2; for (const q of this.Q) q.p = Math.max(0, q.p - dt * 2.5); if (this.mont && (this.mont.t -= dt) <= 0) this.mont = null; if (this.aide && !this.dg) { const o = this.reste()[0]; if (o && !this.vu(o)) this.camT = clamp(o.wx - W / 2, 0, this.larg - W); } }
-  fond(g) { this.dec.draw(g, this.cam2 * .5, { sansSol: 1 }); if (this.sol) put(g, this.sol, -this.cam2, 0); }
+  maj(dt) { if (!this.obj) return; if ((this.vit || this.viy) && !this.dg) { this.camT += this.vit * dt; this.cyT += this.viy * dt; this.pose(); const f = 1 - Math.min(1, dt * 3.6); this.vit *= f; this.viy *= f; if (Math.hypot(this.vit, this.viy) < 8) this.vit = this.viy = 0; } else if (!this.dg && !this.pc0) { const k = Math.min(1, dt * 6); this.z = lerp(this.z, this.zT, k); if (Math.abs(this.z - this.zT) < .003) this.z = this.zT; this.cam2 = clamp(lerp(this.cam2, this.camT, k), 0, this.larg - W / this.z); this.cy = clamp(lerp(this.cy, this.cyT, k), 0, H * (this.z - 1)); } for (const o of this.obj) { o.x = o.wx - this.cam2; if (o.ciel) o.y = o.y0 + Math.sin(TT * 1.1 + o.ph) * 7; if (o.sh > 0) o.sh = Math.max(0, o.sh - dt * 2.2); } this.et.x = this.et.wx - this.cam2; for (const q of this.Q) q.p = Math.max(0, q.p - dt * 2.5); if (this.mont && (this.mont.t -= dt) <= 0) this.mont = null; if (this.aide && !this.dg) { const o = this.reste()[0]; if (o && !this.vu(o)) this.centre(o); } }
+  fond(g) { g.save(); this.vue(g); this.dec.draw(g, (this.cam2 || 0) * .5, { sansSol: 1 }); if (this.sol) put(g, this.sol, -this.cam2, 0); g.restore(); }
+  vue(g) { if (this.z > 1) { g.translate(0, -this.cy); g.scale(this.z, this.z); } }
   dessous(g) {
-    if (!this.liste) return; const c = this.cam2; for (const { d, o, et } of this.liste) {
+    if (!this.liste) return; const c = this.cam2; g.save(); this.vue(g); for (const { d, o, et } of this.liste) {
       if (d) { const m = auChaud(this.lieu, () => this.decorD(d.k, d.s)), x = d.x - c; if (x > -260 && x < W + 260) put(g, m, x - m.vw / 2, d.y - m.vh + 6); continue; }
       if (et) { const e = this.et; if (!e.pris) { g.save(); g.translate(e.x, e.y); g.rotate(Math.sin(TT * 1.6) * .12); g.fillStyle = '#F6C945'; star(g, 0, 0, e.s * .55); g.fill(); g.strokeStyle = '#FFF3B8'; g.lineWidth = 3; g.stroke(); g.restore(); } continue; }
       if (o.pris || o.x < -90 || o.x > W + 90) continue; const x = o.x + Math.sin(o.sh * 28) * o.sh * 12; if (!o.ciel) { g.fillStyle = 'rgba(60,40,60,.16)'; g.beginPath(); g.ellipse(x, o.yp - 1, o.s * .36, o.s * .08, 0, 0, TAU); g.fill(); } dimg(g, o.k, x, o.y, o.s, { rot: o.rot, sx: o.f });
-    }
+    } g.restore();
   }
   dessus(g) {
     if (!this.Q || !this.obj) return; const n = this.Q.length, [a, y, l] = this.carteX(0), [b] = this.carteX(n - 1), X = a - l / 2 - 16, L = b - a + l + 32 + 74; g.fillStyle = 'rgba(80,45,45,.18)'; rr(g, X, y - 47, L, 104, 34); g.fill(); g.fillStyle = 'rgba(255,248,233,.95)'; rr(g, X, y - 52, L, 104, 34); g.fill();
@@ -2315,7 +2330,7 @@ BCL.cherche = class extends Jeu {
       if (q.n > 1 && !f) { g.fillStyle = '#E2574C'; g.beginPath(); g.arc(w / 2 - 10, -32, 17, 0, TAU); g.fill(); txt(g, q.n - q.t, w / 2 - 10, -31, 23, '#FFFDF7'); } if (f) { g.fillStyle = '#6DB56A'; g.beginPath(); g.arc(w / 2 - 10, 30, 15, 0, TAU); g.fill(); icone(g, 'ok', w / 2 - 10, 30, 15); } g.restore(); });
     const sx = b + l / 2 + 44; g.save(); g.translate(sx, y); if (this.et.pris) g.rotate(Math.sin(TT * 3) * .15); g.beginPath(); star(g, 0, 0, 24); g.fillStyle = this.et.pris ? '#F6C945' : '#EFE3CB'; g.fill(); g.restore();
     for (const o of this.obj) if (o.arr) { const u = o.arr.u, v = o.vol, x = lerp(v.x, o.but[0], u), Y = lerp(v.y, o.but[1], u) - Math.sin(u * Math.PI) * 120; dimg(g, o.k, x, Y, lerp(v.s, 64, u) * (1 + Math.sin(u * Math.PI) * .5), { liser: 1 }); }
-    if (this.mont) { const o = this.mont.o, q = (TT * 1.4) % 1; for (const k of [q, (q + .5) % 1]) { g.globalAlpha = 1 - k; g.strokeStyle = '#FFE27A'; g.lineWidth = 9; g.beginPath(); g.arc(o.x, o.y, 30 + k * 70, 0, TAU); g.stroke(); } g.globalAlpha = 1; }
+    if (this.mont) { const o = this.ec(this.mont.o), q = (TT * 1.4) % 1; for (const k of [q, (q + .5) % 1]) { g.globalAlpha = 1 - k; g.strokeStyle = '#FFE27A'; g.lineWidth = 9; g.beginPath(); g.arc(o.x, o.y, 30 + k * 70, 0, TAU); g.stroke(); } g.globalAlpha = 1; }
   }
 };
 

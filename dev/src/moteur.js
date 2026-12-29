@@ -91,9 +91,12 @@ function mesure(raw) { if (raw > .25 || bascule) return; mes.n++; mes.s += raw; 
 function pos(e) { const r = ROT ? [e.clientY, VW - e.clientX] : [e.clientX, e.clientY], k = H / (ROT ? VW : VH); return [r[0] * k, r[1] * k]; }
 function brancheToucher() {
   let id = null;
-  cv.addEventListener('pointerdown', (e) => { e.preventDefault(); audioOn(); const [x, y] = pos(e); if (id !== null && ptr.on) { if (scene && scene.multi && !bascule) scene.down(x, y); return; } id = e.pointerId; ptr = { x, y, on: true }; if (scene && !bascule && scene.down) scene.down(x, y); });
-  window.addEventListener('pointermove', (e) => { if (e.pointerId !== id) return; const [x, y] = pos(e); ptr.x = x; ptr.y = y; if (scene && !bascule && scene.move) scene.move(x, y); });
-  const up = (e) => { if (e.pointerId !== id) return; id = null; ptr.on = false; if (scene && scene.up) scene.up(ptr.x, ptr.y); };
+  /* deux doigts : seulement pour les scènes qui savent zoomer (scene.pince) */
+  const DG = new Map(), deux = () => [...DG.values()].slice(0, 2);
+  cv.addEventListener('wheel', (e) => { if (!scene || !scene.roue || bascule) return; e.preventDefault(); const [x, y] = pos(e); scene.roue(x, y, e.deltaY); }, { passive: false });
+  cv.addEventListener('pointerdown', (e) => { e.preventDefault(); audioOn(); const [x, y] = pos(e); if (e.isPrimary) DG.clear(); DG.set(e.pointerId, [x, y]); if (scene && scene.pince && !bascule && DG.size > 1) { if (DG.size === 2) scene.pince(...deux(), 1); return; } if (id !== null && ptr.on) { if (scene && scene.multi && !bascule) scene.down(x, y); return; } id = e.pointerId; ptr = { x, y, on: true }; if (scene && !bascule && scene.down) scene.down(x, y); });
+  window.addEventListener('pointermove', (e) => { if (DG.has(e.pointerId)) { DG.set(e.pointerId, pos(e)); if (scene && scene.pince && !bascule && DG.size > 1) { scene.pince(...deux(), 0); return; } } if (e.pointerId !== id) return; const [x, y] = pos(e); ptr.x = x; ptr.y = y; if (scene && !bascule && scene.move) scene.move(x, y); });
+  const up = (e) => { const n = DG.size; DG.delete(e.pointerId); if (n > 1 && DG.size && scene && scene.pince) { if (DG.size > 1) scene.pince(...deux(), 1); else { const [k, q] = [...DG][0]; id = k; ptr = { x: q[0], y: q[1], on: true }; scene.pinceFin(...q); } return; } if (e.pointerId !== id) return; id = null; ptr.on = false; if (scene && scene.up) scene.up(ptr.x, ptr.y); };
   window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   document.addEventListener('contextmenu', (e) => e.preventDefault()); document.addEventListener('gesturestart', (e) => e.preventDefault());
 }
