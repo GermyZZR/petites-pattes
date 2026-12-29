@@ -3,7 +3,7 @@
 const CLASSES = {}, chapDe = (id) => (enMus(id) ? MCH : null) || CHAPITRES.find((c) => c.jeux.includes(id) || c.bonus === id) || [].concat(...Object.values(CLS).map((c) => c.chap)).find((c) => c.jeux.includes(id) || c.bonus === id);
 class Jeu extends Sc {
   constructor(id, histoire) {
-    super(); this.id = id; this.hist = histoire; this.J = JEUX[id] || [BONUS[id][0], 'mo', 0, 'chouette']; this.ch = chapDe(id) || CHAPITRES[0]; this.bi = this.ch.id; this.hote = this.J[3]; this.N = 5; this.i = -1; this.err = 0; this.errT = 0; this.nmax = enMus(id) ? 5 : 3; this.niv = Math.min(this.nmax, (prof() && prof().niv[id]) || (enMus(id) && ['gs', 'cp'].includes(CLA.id) ? 2 : 1)); this.rea = 0; this.hx = SL + 86; this.hs = .92; this.cam = Math.max(0, ORDRE_JEUX.indexOf(id)) * 340; this.cons = []; this.cible = null;
+    super(); this.id = id; this.hist = histoire; this.J = JEUX[id] || [BONUS[id][0], 'mo', 0, 'chouette']; this.ch = chapDe(id) || CHAPITRES[0]; this.bi = this.ch.id; this.hote = this.J[3]; this.N = 5; this.i = -1; this.err = 0; this.errT = 0; this.nmax = nivMax(id); this.niv = Math.min(this.nmax, (prof() && prof().niv[id]) || (enMus(id) && ['gs', 'cp'].includes(CLA.id) ? 2 : 1)); this.rea = 0; this.hx = SL + 86; this.hs = .92; this.cam = Math.max(0, ORDRE_JEUX.indexOf(id)) * 340; this.cons = []; this.cible = null;
     this.bouton({ x: SL + 34, y: 48, r: 34, c: PAL.orange, ic: 'home', toujours: 1, tap: () => go(() => (this.hist ? new Carte() : chezLui(this.id))) }); this.oreille = this.bouton({ x: W - SRI - 34, y: 48, r: 34, c: PAL.bleu, ic: 'oreille', toujours: 1, tap: () => this.redis() });
   }
   get X0() { return SL + 176; } get X1() { return W - SRI - 24; } get cx() { return (this.X0 + this.X1) / 2; }
@@ -19,7 +19,7 @@ class Jeu extends Sc {
   petit(x, y) { this.seul(); burst(x, y, 8, { v: 220 }); sfx('gomme', .6); }
   ko(o, ...dire) { this.err++; this.errT++; if (o) o.sh = 1; this.rea = -1; sfx('ko', .8); dit(...(dire.length ? dire : ['ko.' + rint(0, 4)])); this.aide = this.errT >= 2; }
   async fin() {
-    this.busy = true; const p = prof(), d = p.fait[this.id] = (p.fait[this.id] || 0) + 1; const mu = this.nmax > 3, facile = this.err <= (mu ? 1 : 2); /* réussi facilement : on monte d'un niveau */
+    this.busy = true; const p = prof(), d = p.fait[this.id] = (p.fait[this.id] || 0) + 1; const mu = enMus(this.id), facile = this.err <= (mu ? 1 : 2); /* réussi facilement : on monte d'un niveau */
     p.niv[this.id] = facile ? Math.min(this.nmax, this.niv + 1) : this.err > (mu ? 5 : 7) ? Math.max(1, this.niv - 1) : this.niv; this.monte = p.niv[this.id] > this.niv ? p.niv[this.id] : 0;
     const e = p.err[this.id] = p.err[this.id] || []; e.push(this.err); if (e.length > 6) e.shift(); const avance = this.hist && ORDRE_JEUX[pc().pas] === this.id; if (avance) pc().pas++; const gm = nouvelleGommette(p); save(); go(() => new Victoire(this, avance, gm), true);
   }
@@ -36,6 +36,9 @@ class Jeu extends Sc {
   rangee(n, l, y, fn, cx = this.cx) { const e = Math.min(l + 34, (this.X1 - this.X0) / n); return range(0, n - 1).map((i) => fn(cx + (i - (n - 1) / 2) * e, y, i)); }
   nombres(bon, max, n, y, points) { const s = new Set([bon]); let g = 0; while (s.size < n && g++ < 99) { const v = bon + pick([-2, -1, 1, 2, 3, -3]); if (v >= 1 && v <= max) s.add(v); } const l = [...s].sort((a, b) => a - b); return this.rangee(l.length, 124, y, (x, Y, i) => { const v = l[i], t = this.tuile(x, Y, 124, points ? 150 : 132, (g) => { txt(g, v, 0, points ? -20 : 4, 84, ENCRE); if (points) pts(g, v, 0, 46, 7); }, () => { if (v === bon) { t.bord = '#8CCB7A'; this.bien(t); } else this.ko(t, 'n.' + v, 'ko.' + rint(0, 4)); }, { d: i * .08 }); if (v === bon) this.cible = t; return t; }); }
 }
+/* nombre de niveaux de chaque jeu */
+const NMAX = { ms_labyrinthe: 7, orchestre: 7, ps_puzzle: 6, eclair: 6, chemin: 6, constellation: 6 };
+const nivMax = (id) => NMAX[id] || 5;
 const DE = [[], [[0, 0]], [[-1, -1], [1, 1]], [[-1, -1], [0, 0], [1, 1]], [[-1, -1], [1, -1], [-1, 1], [1, 1]], [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]]];
 function constel(n) { if (n <= 6) return DE[n]; const a = DE[5].map(([x, y]) => [x - 1.7, y]), b = DE[n - 5].map(([x, y]) => [x + 1.7, y]); return a.concat(b); }
 function pts(g, n, x, y, r, c = '#E8785A') { g.fillStyle = c; const m = n > 5 ? [5, n - 5] : [n]; m.forEach((k, j) => { for (let i = 0; i < k; i++) { g.beginPath(); g.arc(x + (i - (k - 1) / 2) * r * 2.7, y + (m.length > 1 ? (j - .5) * r * 2.6 : 0), r, 0, TAU); g.fill(); } }); }

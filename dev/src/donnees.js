@@ -157,11 +157,15 @@ const HISTOIRES = [
   { n: 4, im: ['bebe', 'h_enfant', 'h_adulte', 'h_vieux'], fin: "Le bébé, l'enfant, la maman, puis la grand-mère. On grandit tous !" },
   { n: 4, im: ['h_fleurp', 'h_pverte', 'pomme', 'h_tarte'], fin: "La fleur, la petite pomme verte, la pomme mûre, puis la tarte !" },
   { n: 4, im: ['lit', 'h_brosse', 'h_sac', 'h_ecole'], fin: "On se lève, on se brosse les dents, on prend son sac, et on va à l'école !" },
+  { n: 5, im: ['h_lever', 'h_brosse', 'h_sac', 'h_ecole', 'h_dodo'], fin: "Le soleil se lève, on se brosse les dents, on prend son sac, on va à l'école, et le soir, on dort !" },
+  { n: 5, im: ['h_fleurp', 'h_pverte', 'pomme', 'h_tarte', 'h_part'], fin: "La fleur, la petite pomme verte, la pomme mûre, la tarte, et on en mange une part !" },
 ];
 const MOTS_L = [
   ['chat', 'loup', 'ours', 'nid', 'lit', 'bus', 'pain', 'moto', 'lune', 'coq'],
   ['lapin', 'robot', 'koala', 'avion', 'panda', 'vache', 'velo', 'sapin', 'train', 'tigre', 'fleur'],
   ['mouton', 'cochon', 'canard', 'ballon', 'souris', 'maison', 'citron', 'tortue', 'bateau', 'renard'],
+  ['fraise', 'girafe', 'carotte', 'camion', 'poisson', 'banane', 'chapeau', 'voiture', 'cerise', 'tambour'],
+  ['robot', 'avion', 'panda', 'vache', 'sapin', 'train', 'tigre', 'fleur', 'lapin', 'mouton', 'tortue'],
 ];
 const SAIS_SIT = [["Il neige, et on met des gants.", 3], ["Les feuilles tombent des arbres.", 2], ["Les arbres sont en fleurs, et les oiseaux font leur nid.", 0], ["Il fait très chaud, on se baigne.", 1], ["On ramasse des marrons et des champignons.", 2], ["On construit un bonhomme de neige.", 3], ["On mange des glaces sur la plage.", 1], ["Les petits agneaux naissent dans les prés.", 0]];
 
