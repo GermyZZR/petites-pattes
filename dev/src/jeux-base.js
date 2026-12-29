@@ -3,7 +3,7 @@
 const CLASSES = {}, chapDe = (id) => (enMus(id) ? MCH : null) || CHAPITRES.find((c) => c.jeux.includes(id) || c.bonus === id) || [].concat(...Object.values(CLS).map((c) => c.chap)).find((c) => c.jeux.includes(id) || c.bonus === id);
 class Jeu extends Sc {
   constructor(id, histoire) {
-    super(); this.id = id; this.hist = histoire; this.J = JEUX[id]; this.ch = chapDe(id); this.bi = this.ch.id; this.hote = this.J[3]; this.N = 5; this.i = -1; this.err = 0; this.errT = 0; this.niv = (prof() && prof().niv[id]) || 1; this.rea = 0; this.hx = SL + 86; this.hs = .92; this.cam = Math.max(0, ORDRE_JEUX.indexOf(id)) * 340; this.cons = []; this.cible = null;
+    super(); this.id = id; this.hist = histoire; this.J = JEUX[id] || [BONUS[id][0], 'mo', 0, 'chouette']; this.ch = chapDe(id) || CHAPITRES[0]; this.bi = this.ch.id; this.hote = this.J[3]; this.N = 5; this.i = -1; this.err = 0; this.errT = 0; this.niv = (prof() && prof().niv[id]) || 1; this.rea = 0; this.hx = SL + 86; this.hs = .92; this.cam = Math.max(0, ORDRE_JEUX.indexOf(id)) * 340; this.cons = []; this.cible = null;
     this.bouton({ x: SL + 34, y: 48, r: 34, c: PAL.orange, ic: 'home', toujours: 1, tap: () => go(() => (this.hist ? new Carte() : chezLui(this.id))) }); this.oreille = this.bouton({ x: W - SRI - 34, y: 48, r: 34, c: PAL.bleu, ic: 'oreille', toujours: 1, tap: () => this.redis() });
   }
   get X0() { return SL + 176; } get X1() { return W - SRI - 24; } get cx() { return (this.X0 + this.X1) / 2; }

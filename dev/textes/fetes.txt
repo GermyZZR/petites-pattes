@@ -1,0 +1,98 @@
+# printemps | Le printemps
+renard | C'est le printemps ! Tout sent bon, mon nez est ravi.
+ecureuil | Les bourgeons s'ouvrent ! Je les ai tous comptés.
+lapin | Les fleurs sont revenues ! J'en ai mis partout.
+herisson | Bonjour, le printemps ! J'ai dormi tout l'hiver.
+grenouille | Croa ! Une petite pluie de printemps, c'est le bonheur.
+souris | J'ai ouvert ma fenêtre, et un papillon est entré !
+ours | Je me réveille... Est-ce que j'ai raté quelque chose ?
+husky | Ouaf ! L'herbe est douce, on fait des roulades ?
+chouette | Écoute les oiseaux. Ils sont en plein concert !
+chat | Hello, spring ! C'est le printemps, en anglais.
+poussin | Piou ! C'est mon tout premier printemps !
+# ete | L'été
+renard | C'est l'été ! On joue dehors jusqu'au soir ?
+ecureuil | Je me balance dans mon hamac. Tu viens ?
+lapin | J'ai mis mon chapeau de paille. Je suis chic, non ?
+herisson | Il fait chaud ! Vite, un coin d'ombre.
+grenouille | Plouf ! L'eau est délicieuse, je te le promets.
+souris | J'ai mangé une fraise plus grosse que ma tête !
+ours | Une glace au miel, et je suis le plus heureux des ours.
+husky | Ouf, j'ai chaud ! Qui veut m'arroser ?
+chouette | Les nuits d'été, on voit les étoiles filantes.
+chat | Hello, summer ! C'est l'été, en anglais.
+poussin | Piou ! J'ai mis mes pattes dans la mare !
+# automne | L'automne
+renard | Regarde ! La forêt a la même couleur que moi.
+ecureuil | Vite, vite ! Je ramasse mes noisettes pour l'hiver.
+lapin | Je saute dans les feuilles. Ça fait scratch, scratch !
+herisson | On me prend tout le temps pour une châtaigne.
+grenouille | J'ai mis mes bottes. À moi, les flaques !
+souris | Il y a du brouillard. J'ai sorti ma lanterne.
+ours | J'ai très envie de dormir... mais d'abord, un gâteau.
+husky | Le vent me chatouille les oreilles. J'adore ça !
+chouette | Les soirées sont longues. C'est parfait pour lire.
+chat | Hello, autumn ! C'est l'automne, en anglais.
+poussin | Piou ! Une feuille s'est posée sur ma tête !
+# hiver | L'hiver
+renard | Brr ! J'ai mis mon écharpe la plus douce.
+ecureuil | J'ai caché mes noisettes. Mais où, déjà ?
+lapin | La neige est blanche comme moi. Tu me vois ?
+herisson | Un chocolat chaud, et tout va bien.
+grenouille | Mon étang est gelé. Je fais du patin !
+souris | Je dors dans une moufle. C'est très confortable.
+ours | Chut... Je fais juste une petite sieste.
+husky | Ouaf ! De la neige ! C'est le plus beau jour de ma vie !
+chouette | En hiver, la nuit est plus longue. Quelle chance !
+chat | Hello, winter ! C'est l'hiver, en anglais.
+poussin | Piou ! J'ai fait des petites traces dans la neige !
+# noel | Noël
+renard | Joyeux Noël ! J'ai promis de ne pas regarder sous le sapin.
+ecureuil | J'ai décoré le sapin tout en haut. Sans échelle !
+lapin | Joyeux Noël ! J'ai laissé des carottes pour les rennes.
+herisson | J'ai accroché des boules de Noël sur mes piquants !
+grenouille | Croa, croa ! Je répète mes chants de Noël.
+souris | Mon cadeau est minuscule, mais il est plein d'amour.
+ours | J'ai goûté un biscuit de Noël. Enfin... douze.
+husky | J'ai entendu des grelots ! Tu les as entendus aussi ?
+chouette | Cette nuit, le ciel est rempli d'étoiles.
+chat | Merry Christmas ! Joyeux Noël, en anglais.
+poussin | Piou ! C'est mon premier Noël ! Ça brille partout !
+# paques | Pâques
+renard | Je connais une cachette, mais je ne dirai rien !
+ecureuil | Cacher des choses ? Ça, c'est ma spécialité.
+lapin | Joyeuses Pâques ! C'est ma fête préférée, évidemment.
+herisson | Je cherche les œufs sous les feuilles. C'est mon rayon !
+grenouille | Croa ! J'ai trouvé un œuf dans les roseaux !
+souris | Cet œuf en chocolat est plus grand que ma maison.
+ours | J'en ai trouvé un ! Miam. Je veux dire... je l'ai perdu.
+husky | Mon nez a trouvé tous les œufs. Snif, snif !
+chouette | Joyeuses Pâques ! Cherche aussi en hauteur.
+chat | Happy Easter ! Joyeuses Pâques, en anglais.
+poussin | Piou ! Il y a peut-être un ami dans cet œuf !
+# halloween | Halloween
+renard | Bouh ! C'est moi, Filou. Je t'ai fait peur ?
+ecureuil | Des bonbons ou des noisettes ? Les deux !
+lapin | Je suis déguisé en fantôme. Mais mes oreilles dépassent.
+herisson | Je suis déjà déguisé en brosse à cheveux.
+grenouille | Croa, croa ! Je suis une grenouille de sorcière.
+souris | N'aie pas peur de l'araignée. C'est ma voisine.
+ours | Grrr ! Je rigole. C'est pour les bonbons.
+husky | Hououou ! Pas mal, mon cri de loup, non ?
+chouette | Hou, hou ! Ce soir, tout le monde parle comme moi.
+chat | Trick or treat ! Des bonbons, s'il te plaît !
+poussin | Piou ! Je suis un tout petit monstre !
+# autres | Les autres fêtes (une ou deux voix par fête)
+chouette | nouvelan | Bonne année ! Je te souhaite douze mois de belles histoires.
+husky | nouvelan | Bonne année ! Ouaf, ouaf, et plein de confettis !
+souris | rois | J'ai trouvé la fève ! Elle est presque aussi grande que moi.
+ours | chandeleur | Une crêpe, deux crêpes... Je crois que j'ai perdu le compte.
+herisson | valentin | Je t'envoie un câlin. Un câlin sans piquants !
+renard | carnaval | Devine qui je suis ! Un roi, ou un renard ?
+grenouille | carnaval | Croa ! Des confettis plein l'étang !
+lapin | muguet | Un brin de muguet pour toi. Il porte bonheur !
+poussin | meres | Bonne fête à toutes les mamans ! Et un gros bisou piou !
+ecureuil | musique | Écoute ! J'ai fait un tambour avec deux coques de noix.
+husky | quatorze | Boum ! Un feu d'artifice ! Il y en a de toutes les couleurs !
+chat | vacances | C'est les vacances ! Happy holidays !
+souris | rentree | Mon cartable est prêt. Et j'ai mis deux goûters !

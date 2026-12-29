@@ -16,11 +16,16 @@ for p in glob.glob(A+'son/*.mp3'):
 # voix-a : les anciennes voix, au choix dans les réglages.
 def mp3(X,w):
     m=A+'vmp3/'+X+os.path.basename(w)[:-4]+'.mp3'; os.makedirs(A+'vmp3',exist_ok=True)
-    if not os.path.exists(m): subprocess.run(['ffmpeg','-y','-loglevel','error','-i',w,'-ac','1',*(['-ar','32000','-b:a','64k'] if X=='S' else ['-ar','24000','-b:a','48k']),'-write_xing','0','-id3v2_version','0',m],check=True)
+    if not os.path.exists(m): subprocess.run(['ffmpeg','-y','-loglevel','error','-i',w,'-ac','1',*(['-ar','32000','-b:a','64k'] if X in 'SG' else ['-ar','24000','-b:a','48k']),'-write_xing','0','-id3v2_version','0',m],check=True)
     return m
 V=json.load(open(A+'voix.json')); IA=json.load(open(A+'idx_A.json')); IS=json.load(open(A+'idx_S.json')); RS=json.load(open(A+'rejet_S.json')) if os.path.exists(A+'rejet_S.json') else []
 bonS=lambda k: k in IS and k not in RS and IS[k][0]==V[k][1]  # IS[k] = [texte dit, fichier]
-pack('voix',[(k,mp3('S',IS[k][1]) if bonS(k) else mp3('A',IA[k])) for k in V]); pack('voix-a',[(k,mp3('A',IA[k])) for k in V if bonS(k)])
+# grande fabrique du 29/12/2026 (wavG) : phrases du jeu -> voix ; histoires -> contes ; réponses courtes reprises du vocabulaire (reprises.json)
+RG=json.load(open(A+'recu/rejet.json')) if os.path.exists(A+'recu/rejet.json') else []; G={os.path.basename(p)[:-4]:p for p in sorted(glob.glob(A+'wavG/*.wav')) if os.path.basename(p)[:-4] not in RG}
+REP=json.load(open(A+'recu/reprises.json')) if os.path.exists(A+'recu/reprises.json') else {}
+pack('voix',[(k,mp3('S',IS[k][1]) if bonS(k) else mp3('A',IA[k])) for k in V]+[(k,mp3('G',p)) for k,p in G.items() if not k.startswith('his.') and k not in V])
+pack('contes',[(k,mp3('G',p)) for k,p in G.items() if k.startswith('his.') and '.bonnenuit.' not in k]+[(k,mp3('S',IS[m][1])) for k,m in REP.items() if k not in G and '.bonnenuit.' not in k])
+pack('voix-a',[(k,mp3('A',IA[k])) for k in V if bonS(k)]);
 print('sans Anne-Sophie :',[k for k in V if V[k][0]=='n' and not bonS(k)][:60])
 for nom,X in (('voix-b','B'),('voix-e','E')):
     if not os.path.exists(A+f'idx_{X}.json'): continue

@@ -1,0 +1,112 @@
+# n | ok | Anne-Sophie, quand c'est réussi
+Et voilà !
+C'est gagné !
+Tu as trouvé !
+Quelle bonne réponse !
+Je le savais, tu peux le faire !
+Impressionnant !
+Tu as bien réfléchi.
+Oh, bravo, bravo !
+C'est tout à fait ça.
+Quelle belle réussite !
+Tu apprends vite !
+Dans le mille !
+Tu as l'œil !
+Hip hip hip, hourra !
+C'est du beau travail.
+Formidable !
+Quelle fierté !
+Et hop, réussi !
+Tu as bien écouté.
+Tu as bien regardé.
+Quelle idée géniale !
+Oui, oui, et encore oui !
+Fantastique !
+Tu progresses à chaque fois !
+Extraordinaire !
+Tu as pris ton temps, et ça a marché !
+Épatant !
+Chapeau !
+Tu vois, tu y arrives !
+Quelle belle équipe !
+# n | ko | Anne-Sophie, pour réessayer
+Oups ! On essaie autre chose ?
+Ce n'est pas grave, on réessaie.
+Tu y es presque.
+Écoute encore une fois.
+Regarde encore, tranquillement.
+Pas encore, mais tu chauffes !
+On a le droit de se tromper.
+Se tromper, ça aide à apprendre.
+Essaie une autre réponse.
+On respire, et on recommence.
+Hum, pas celui-là.
+Cherche encore un petit peu.
+Tu vas trouver, j'en suis sûre.
+Je t'aide, si tu veux.
+C'était une bonne idée. On en cherche une autre ?
+Courage, continue !
+Pas de souci, on a tout notre temps.
+Tu chauffes, tu chauffes !
+Et si on regardait autrement ?
+On recommence ensemble.
+# renard
+ok | Malin comme un renard !
+ok | On fait une super équipe !
+ok | Trop fort !
+ko | Hum, mon nez me dit de chercher ailleurs.
+ko | On suit une autre piste ?
+# ecureuil
+ok | Tu mérites une noisette !
+ok | Rapide comme l'éclair !
+ok | Je saute de joie !
+ko | Oups, ce n'est pas la bonne branche.
+ko | Allez, on regrimpe !
+# lapin
+ok | J'en remue les oreilles !
+ok | Bond de joie !
+ok | Tu as gagné une carotte !
+ko | On fait un autre petit bond ?
+ko | Presque ! Encore un essai.
+# herisson
+ok | Ça alors, c'est piquant de talent !
+ok | Bravo, bravo, et encore bravo !
+ok | Du premier coup d'œil !
+ko | Doucement. On regarde encore.
+ko | Moi aussi, je me trompe souvent.
+# grenouille
+ok | Croa ! Quel saut !
+ok | Croa, croa, bravo !
+ok | Tu m'éclabousses de talent !
+ko | Croa ! Mauvais nénuphar.
+ko | On prend son élan, et on recommence !
+# souris
+ok | Petite souris, grand bravo !
+ok | Comme c'est bien trouvé !
+ok | Youpi, youpi, youpi !
+ko | Hi hi, essaie encore.
+ko | Cherche dans un autre petit coin.
+# ours
+ok | Bravo ! Gros câlin !
+ok | Doux comme du miel, cette réponse !
+ok | Tu as la force d'un ours !
+ko | Pas de souci. On a tout le temps.
+ko | Viens, on réfléchit ensemble.
+# husky
+ok | Ouaf, ouaf, bravo !
+ok | Tu cours en tête !
+ok | J'en remue la queue !
+ko | Ouaf ! Demi-tour, on recommence !
+ko | On ne lâche rien !
+# chouette
+ok | Hou ! Quelle sagesse !
+ok | Tu as un œil de chouette.
+ok | Chouette, chouette, chouette !
+ko | Ouvre bien les yeux, et recommence.
+ko | Hou, hou ! Réfléchis encore un peu.
+# chat
+ok | Well done ! Bien joué !
+ok | Good job !
+ok | J'en ronronne de joie !
+ko | Try again ! Essaie encore !
+ko | Almost ! Presque !

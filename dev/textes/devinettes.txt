@@ -1,0 +1,63 @@
+# Les plus faciles
+renard | vache | Je mange de l'herbe et je donne du lait. Je fais meuh ! Qui suis-je ?
+souris | chat | J'ai des moustaches et je ronronne. Je fais miaou ! Qui suis-je ?
+chat | chien | Je remue la queue quand je suis content. Je fais ouaf ! Qui suis-je ?
+herisson | lapin | J'ai de longues oreilles et j'adore les carottes. Qui suis-je ?
+lapin | grenouille | Je suis verte, je saute, et je vis près de l'étang. Qui suis-je ?
+ours | abeille | Je vole de fleur en fleur, et je fabrique du miel. Qui suis-je ?
+grenouille | canard | J'ai un bec, je nage, et je fais coin coin ! Qui suis-je ?
+husky | elephant | Je suis très gros, et j'ai une longue trompe. Qui suis-je ?
+ecureuil | singe | Je grimpe aux arbres et je raffole des bananes. Qui suis-je ?
+poussin | coq | Le matin, je réveille tout le monde. Cocorico ! Qui suis-je ?
+ours | poisson | Je vis dans l'eau, et je n'ai pas de pattes. Qui suis-je ?
+chouette | mouton | Mon manteau est en laine toute frisée. Je fais bê ! Qui suis-je ?
+souris | fromage | Je suis jaune, avec des trous. Les souris m'adorent ! Que suis-je ?
+chat | banane | Je suis jaune et courbée. Il faut m'éplucher avant de me manger. Que suis-je ?
+renard | ballon | Je suis tout rond. Tape dans moi, et je roule ! Que suis-je ?
+herisson | parapluie | On m'ouvre quand il pleut. Que suis-je ?
+lapin | soleil | Je brille dans le ciel, et je te réchauffe. Que suis-je ?
+ours | lit | On se couche sur moi pour dormir. Que suis-je ?
+husky | gants | Nous gardons tes mains au chaud. Que sommes-nous ?
+poussin | oeuf | Je suis lisse et fragile. Un poussin peut sortir de moi ! Que suis-je ?
+# Il faut réfléchir un peu
+chouette | escargot | Je porte ma maison sur mon dos, et je ne suis jamais pressé. Qui suis-je ?
+renard | herisson | Quand j'ai peur, je me roule en boule. Attention, je pique ! Qui suis-je ?
+souris | ecureuil | J'ai une belle queue en panache, et je cache des noisettes. Qui suis-je ?
+grenouille | papillon | Avant, j'étais une chenille. Maintenant, j'ai des ailes colorées. Qui suis-je ?
+chat | girafe | Mon cou est si long que je mange les feuilles tout en haut. Qui suis-je ?
+husky | zebre | On dirait que je porte un pyjama rayé, noir et blanc. Qui suis-je ?
+ecureuil | kangourou | Je fais de grands bonds, et je porte mon petit dans une poche. Qui suis-je ?
+lapin | coccinelle | Je suis rouge avec des points noirs. On dit que je porte bonheur. Qui suis-je ?
+chouette | panda | Je suis noir et blanc, et je grignote du bambou toute la journée. Qui suis-je ?
+herisson | tortue | Je marche tout doucement, et je peux rentrer la tête dans ma carapace. Qui suis-je ?
+poussin | f_pingouin | Je suis un oiseau, mais je ne vole pas. Je glisse sur la glace ! Qui suis-je ?
+ours | arbre | J'ai un tronc, des branches et des feuilles. Que suis-je ?
+renard | velo | J'ai deux roues et deux pédales. Je n'ai pas de moteur : c'est toi, mon moteur ! Que suis-je ?
+chat | fusee | Cinq, quatre, trois, deux, un, zéro ! Je pars vers les étoiles. Que suis-je ?
+souris | livre | J'ai des pages, et je suis plein d'histoires. Que suis-je ?
+grenouille | bateau | Je flotte sur l'eau, et parfois j'ai une voile. Que suis-je ?
+husky | h_bonhomme | J'ai une carotte pour nez, et je n'aime pas le soleil. Que suis-je ?
+lapin | carotte | Je pousse sous la terre, je suis orange, et je croque sous la dent. Que suis-je ?
+ecureuil | champignon | J'ai un chapeau, mais pas de tête. J'ai un pied, mais pas de chaussure. Que suis-je ?
+chouette | lune | Parfois je suis ronde, parfois je suis un croissant. Je brille la nuit. Que suis-je ?
+# Pour les malins
+chouette | o_reveil | J'ai des aiguilles, mais je ne sais pas coudre. Que suis-je ?
+souris | crayon | Plus j'écris, plus je deviens petit. Que suis-je ?
+renard | cle | Je suis petite, mais j'ouvre de grandes portes. Que suis-je ?
+chat | piano | J'ai des touches noires et des touches blanches, et je chante quand on me touche. Que suis-je ?
+herisson | ciseaux | J'ai deux trous pour tes doigts, et je coupe le papier. Que suis-je ?
+ours | o_bougie | Plus je brille, plus je deviens petite. Souffle, et je m'éteins ! Que suis-je ?
+grenouille | h_arc | J'apparais quand la pluie et le soleil se rencontrent. J'ai plein de couleurs ! Que suis-je ?
+husky | h_flocon | Je tombe du ciel sans faire de bruit, et je fonds dans ta main. Que suis-je ?
+ecureuil | f_araignee | J'ai huit pattes, et je tisse ma maison. Qui suis-je ?
+poussin | nid | Je suis fait de brindilles, et je garde les œufs au chaud. Que suis-je ?
+lapin | cadeau | On m'emballe, on me cache, puis on me déchire avec joie. Que suis-je ?
+chouette | f_chauve | Je dors la tête en bas, et je m'envole la nuit. Qui suis-je ?
+souris | puzzle | Je suis en morceaux, mais je ne suis pas cassé. Que suis-je ?
+renard | train | J'ai des wagons, et je roule toujours sur des rails. Que suis-je ?
+chat | savon | Plus je te lave, plus je rapetisse. Que suis-je ?
+herisson | cerfvolant | J'ai une queue et une ficelle, et j'aime beaucoup le vent. Que suis-je ?
+ours | f_pieuvre | J'ai huit bras, et je vis dans la mer. Qui suis-je ?
+grenouille | f_baleine | Je suis énorme, je vis dans l'océan, et je souffle de l'eau par le dessus de ma tête. Qui suis-je ?
+husky | f_luge | Tu montes la colline à pied, puis tu redescends sur moi, très vite ! Que suis-je ?
+ecureuil | f_chataigne | Mon manteau pique, mais dedans je suis toute lisse. On me grille en automne. Que suis-je ?
